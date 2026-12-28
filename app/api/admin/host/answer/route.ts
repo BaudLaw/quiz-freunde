@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
+import { isVideoUrl } from "@/lib/media";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -180,6 +181,11 @@ export async function POST(request: Request) {
 
     if (questionError) {
       return jsonError(questionError.message, 500);
+    }
+
+    // Bei Videofragen zaehlt nur, wer gebuzzert hat.
+    if (!roomData?.active_player && isVideoUrl(questionData?.image_url)) {
+      return jsonError("Noch hat niemand gebuzzert.", 400);
     }
 
     const solutionResult = await moveToSolution(roomCode, "correct");

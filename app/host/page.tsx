@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import JSZip from "jszip";
+import { mimeType } from "@/lib/poolPackage";
 import AdminLayout from "@/components/AdminLayout";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
@@ -455,7 +456,8 @@ async function processZipImport() {
 
     const uploadFileObject = new File(
       [blob],
-      fileName
+      fileName,
+      { type: mimeType(fileName) }
     );
 
     const lowerName = fileName.toLowerCase();

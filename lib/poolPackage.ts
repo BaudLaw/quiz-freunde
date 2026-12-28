@@ -38,6 +38,8 @@ const mimeTypes: Record<string, string> = {
   png: "image/png",
   gif: "image/gif",
   webp: "image/webp",
+  mp4: "video/mp4",
+  webm: "video/webm",
   mp3: "audio/mpeg",
   m4a: "audio/mp4",
   wav: "audio/wav",
@@ -218,7 +220,10 @@ export function readRows(table: string[][], mediaSizes: Map<string, number>) {
       const wanted = field.endsWith("audio") ? "audio/" : "image/";
 
       if (size === undefined) problems.push(`Datei "${file}" fehlt im ZIP`);
-      else if (!mimeType(file).startsWith(wanted)) problems.push(`"${file}" hat das falsche Dateiformat`);
+      else if (
+        !mimeType(file).startsWith(wanted) &&
+        !(field === "image" && mimeType(file).startsWith("video/"))
+      ) problems.push(`"${file}" hat das falsche Dateiformat`);
       else if (size > MAX_FILE_BYTES) problems.push(`"${file}" ist grösser als 4 MB`);
       else row.media[field] = fileKey(file);
     }
