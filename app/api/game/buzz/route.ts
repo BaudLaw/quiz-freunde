@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { isValidPlayerToken } from "@/lib/playerToken";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -7,6 +8,7 @@ export const runtime = "nodejs";
 type BuzzInput = {
   roomCode?: unknown;
   playerName?: unknown;
+  token?: unknown;
 };
 
 function jsonError(message: string, status: number) {
@@ -90,6 +92,10 @@ export async function POST(request: Request) {
 
   if (!playerData) {
     return jsonError("Spieler wurde nicht gefunden.", 404);
+  }
+
+  if (!isValidPlayerToken(String(playerData.id), input.token)) {
+    return jsonError("Bitte lade die Seite neu und tritt erneut bei.", 403);
   }
 
   const { data: existingBuzz, error: existingBuzzError } = await supabase
