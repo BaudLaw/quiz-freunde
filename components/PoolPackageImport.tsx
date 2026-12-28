@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import JSZip from "jszip";
+import { BUZZ_ALL_TAG } from "@/lib/buzzAll";
 import { uploadPoolMedia, type PoolMediaUploadType } from "@/lib/adminStorage";
 import {
   fileKey,
@@ -12,7 +13,11 @@ import {
   type MediaField,
   type PackageRow,
 } from "@/lib/poolPackage";
-import { createPoolQuestion, getPoolQuestions } from "@/lib/pools";
+import {
+  createPoolQuestion,
+  getPoolQuestions,
+  updatePoolQuestion,
+} from "@/lib/pools";
 import type { PoolQuestion } from "@/lib/poolTypes";
 
 const uploadTypes: Record<MediaField, PoolMediaUploadType> = {
@@ -69,10 +74,11 @@ export default function PoolPackageImport({
 
     // Bereits importierte Fragen ueberspringen, damit man gefahrlos wiederholen kann.
     // Gleiche Frage mit anderer Loesung (z.B. "Wie heisst dieser Song?") ist neu.
-    const known = new Set(
-      (existing.data as PoolQuestion[]).map((q) =>
-        rowKey(q.category, q.question, q.solution || "", q.source || "")
-      )
+    const known = new Map(
+      (existing.data as PoolQuestion[]).map((q) => [
+        rowKey(q.category, q.question, q.solution || "", q.source || ""),
+        q,
+      ])
     );
     const uploaded = new Map<string, string>();
     const failed: string[] = [];
@@ -87,6 +93,17 @@ export default function PoolPackageImport({
       const key = rowKey(row.category, row.question, row.solution, source);
 
       if (known.has(key)) {
+        // Ein nachtraeglich geaendertes x wird uebernommen.
+        const old = known.get(key);
+        const tags = old?.tags || [];
+        if (old && tags.includes(BUZZ_ALL_TAG) !== row.buzzAll) {
+          const { error } = await updatePoolQuestion(old.id, {
+            tags: row.buzzAll
+              ? [...tags, BUZZ_ALL_TAG]
+              : tags.filter((tag) => tag !== BUZZ_ALL_TAG),
+          });
+          if (error) failed.push(`Zeile ${row.line}: ${error.message}`);
+        }
         skipped++;
         continue;
       }
@@ -120,11 +137,11 @@ export default function PoolPackageImport({
           solution_image_url: urls.solution_image || "",
           solution_audio_url: urls.solution_audio || "",
           source,
+          tags: row.buzzAll ? [BUZZ_ALL_TAG] : [],
           is_active: true,
         });
         if (error) throw new Error(error.message);
 
-        known.add(key);
         created++;
       } catch (error) {
         failed.push(`Zeile ${row.line}: ${error instanceof Error ? error.message : "Fehler"}`);

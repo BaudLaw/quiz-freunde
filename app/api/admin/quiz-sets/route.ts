@@ -192,9 +192,22 @@ export async function POST(request: Request) {
     );
   }
 
+  const { data: sourceSet, error: sourceSetError } = await supabase
+    .from("quiz_sets")
+    .select("all_buzz_categories")
+    .eq("id", sourceQuizSetId)
+    .maybeSingle();
+
+  if (sourceSetError) {
+    return NextResponse.json(
+      { data: null, error: { message: sourceSetError.message } },
+      { status: 500 }
+    );
+  }
+
   const { data: newQuizSet, error: newQuizSetError } = await supabase
     .from("quiz_sets")
-    .insert({ title })
+    .insert({ title, all_buzz_categories: sourceSet?.all_buzz_categories || [] })
     .select("id")
     .single();
 

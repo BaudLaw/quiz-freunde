@@ -8,6 +8,9 @@ import {
 } from "react";
 import { selectHostedQuestion } from "@/lib/hostAdmin";
 import { getGameRoomData } from "@/lib/gameRoom";
+import MediaQuestion from "@/components/MediaQuestion";
+import { isBuzzAll } from "@/lib/buzzAll";
+import { isVideoUrl } from "@/lib/media";
 import QRCode from "react-qr-code";
 
 
@@ -32,6 +35,13 @@ export default function DisplayPage({
   const [timeLeft, setTimeLeft] =
   useState(0);
   const timerAudioRef = useRef<HTMLAudioElement | null>(null);
+  const isVideoQuestion = isVideoUrl(question?.image_url);
+  const buzzAll = isBuzzAll(room?.all_buzz_categories, question?.category);
+  // Diese Medien laufen ueber Buzzern und Antworten hinweg weiter.
+  const keepsMedia = isVideoQuestion || (buzzAll && !!question?.audio_url);
+  const mediaRunning =
+    keepsMedia &&
+    (room?.game_state === "question" || room?.game_state === "buzzing_open");
   const boardSelectSound =
   useRef<HTMLAudioElement | null>(null);
   const winnerSoundRef =
@@ -154,10 +164,10 @@ if (buzzCount === 0) {
 
     loadData();
 
-    const interval = setInterval(loadData, 1000);
+    const interval = setInterval(loadData, mediaRunning ? 300 : 1000);
 
     return () => clearInterval(interval);
-  }, [roomCode]);
+  }, [roomCode, mediaRunning]);
 
 useEffect(() => {
   const interval = setInterval(() => {
@@ -220,7 +230,7 @@ useEffect(() => {
 
 useEffect(() => {
   const hasAudioQuestion =
-    !!question?.audio_url;
+    !!question?.audio_url || isVideoUrl(question?.image_url);
 
   const shouldPlay =
     !hasAudioQuestion &&
@@ -242,6 +252,7 @@ useEffect(() => {
 }, [
   room?.game_state,
   question?.audio_url,
+  question?.image_url,
 ]);
 
 useEffect(() => {
@@ -326,6 +337,10 @@ useEffect(() => {
     solutionAudioRef.current.currentTime = 0;
   }
 }, [room?.game_state]);
+
+  const mediaActive =
+    keepsMedia &&
+    ["question", "buzzing_open", "player_answering"].includes(room?.game_state);
 
   if (!room) {
     return (
@@ -565,7 +580,29 @@ useEffect(() => {
           </div>
         )}
 
-        {room.game_state === "question" && question && (
+        {mediaActive && (
+  <div className="flex min-h-0 flex-1 flex-col gap-3 px-10">
+    {room.game_state !== "question" && (
+      <div
+        className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-3 text-center text-4xl font-black ${
+          room.active_player ? "bg-yellow-500 text-black" : "bg-red-600"
+        }`}
+      >
+        {room.active_player || "BUZZER FREI"}
+      </div>
+    )}
+    <p className="text-center text-3xl font-black">{question.question}</p>
+    <MediaQuestion
+      key={question.id}
+      kind={isVideoQuestion ? "video" : "audio"}
+      src={isVideoQuestion ? question.image_url : question.audio_url}
+      imageSrc={isVideoQuestion ? undefined : question.image_url}
+      playing={mediaRunning}
+    />
+  </div>
+)}
+
+        {room.game_state === "question" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center px-10">
     <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-16 py-12 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
       <div>{question.question}</div>
@@ -600,7 +637,7 @@ useEffect(() => {
   </div>
 )}
 
-{room.game_state === "buzzing_open" && question && (
+{room.game_state === "buzzing_open" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center gap-8 px-10">
     <div className="mx-auto w-full max-w-5xl rounded-3xl bg-red-600 px-8 py-5 text-center text-5xl font-black shadow-2xl quiz-panel-enter">
       BUZZER FREI
@@ -639,7 +676,7 @@ useEffect(() => {
   </div>
 )}
 
-{room.game_state === "player_answering" && question && (
+{room.game_state === "player_answering" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center gap-8 px-10">
     <div className="mx-auto w-full max-w-5xl rounded-3xl bg-yellow-500 px-8 py-5 text-center text-5xl font-black text-black shadow-2xl quiz-panel-enter">
       {room.active_player}
@@ -680,10 +717,12 @@ useEffect(() => {
 
 {room.game_state === "solution" && question && (
   <div className="flex flex-1 flex-col justify-center gap-4 px-10">
+    {/* Bei Videofragen braucht das Loesungsbild den Platz der Frage. */}
+    {!isVideoQuestion && (
     <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-14 py-8 text-center text-5xl font-black leading-tight shadow-2xl quiz-panel-enter">
       <div>{question.question}</div>
 
-      {question.image_url && (
+      {question.image_url && !isVideoQuestion && (
         <div className="mt-6 flex justify-center">
           <img
             src={question.image_url}
@@ -696,6 +735,7 @@ useEffect(() => {
         </div>
       )}
     </div>
+    )}
 
     <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-4 rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-12 py-6 text-center shadow-2xl quiz-panel-enter">
 
@@ -712,7 +752,9 @@ useEffect(() => {
               question.solution_image_url
             )
           }
-          className="cursor-zoom-in max-h-[80px] rounded-2xl border-4 border-slate-700 shadow-2xl object-contain"
+          className={`cursor-zoom-in rounded-2xl border-4 border-slate-700 shadow-2xl object-contain ${
+            isVideoQuestion ? "max-h-[38vh]" : "max-h-[80px]"
+          }`}
         />
       )}
     </div>

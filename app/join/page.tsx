@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { joinGameRoom, sendGameBuzz } from "@/lib/gameActions";
 import { getGameRoomData } from "@/lib/gameRoom";
+import { isBuzzAll } from "@/lib/buzzAll";
 import { Suspense } from "react";
 
 const STORAGE_KEY = "baudiful_player";
@@ -42,6 +43,7 @@ function JoinPageContent() {
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [isBlocked, setIsBlocked] = useState(false);
   const [hasBuzzed, setHasBuzzed] = useState(false);
+  const [buzzAll, setBuzzAll] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   const [token, setToken] = useState("");
@@ -136,6 +138,12 @@ function JoinPageContent() {
 
 setRoom(data.room);
 setIsBlocked(data.isBlocked);
+setBuzzAll(
+  isBuzzAll(
+    (data.room as any).all_buzz_categories,
+    (data.question as any)?.category
+  )
+);
 setHasBuzzed(
   (data.buzzes as any[]).some((entry) => entry.player_name === name)
 );
@@ -189,7 +197,7 @@ setLeaderboard(data.leaderboard || []);
   if (
     room.buzz_locked ||
     room.active_player ||
-    room.turn_player === name ||
+    (room.turn_player === name && !buzzAll) ||
     room.game_state !== "buzzing_open"
   ) {
     return;
@@ -207,7 +215,7 @@ setLeaderboard(data.leaderboard || []);
     !hasBuzzed &&
     !room?.buzz_locked &&
     !room?.active_player &&
-    room?.turn_player !== name &&
+    (room?.turn_player !== name || buzzAll) &&
     room?.game_state === "buzzing_open";
 
   const score =
@@ -231,7 +239,9 @@ setLeaderboard(data.leaderboard || []);
           : `${room.active_player} antwortet`;
       case "buzzing_open":
         if (isBlocked) return "Für diese Frage gesperrt";
-        if (room.turn_player === name) return "Jetzt dürfen die anderen";
+        if (room.turn_player === name && !buzzAll) {
+          return "Jetzt dürfen die anderen";
+        }
         return hasBuzzed ? "Gebuzzert! Warte kurz" : "Jetzt buzzern!";
       case "solution":
         return "Auflösung";

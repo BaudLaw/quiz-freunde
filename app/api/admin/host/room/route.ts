@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
+import { isBuzzAll } from "@/lib/buzzAll";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -232,7 +233,7 @@ export async function POST(request: Request) {
 
     const { data: questionData, error: questionError } = await supabase
       .from("questions")
-      .select("id, question_number, is_played")
+      .select("id, question_number, is_played, category")
       .eq("id", questionId)
       .eq("room_code", roomCode)
       .maybeSingle();
@@ -263,9 +264,10 @@ export async function POST(request: Request) {
       roomCode,
       {
         current_question: questionData.question_number,
-        game_state: "question",
-        active_player: roomData.turn_player || "",
-        buzz_locked: true,
+        // "Alle buzzern": kein Spieler vorgegeben, der Buzzer ist sofort offen.
+        ...(isBuzzAll(roomData.all_buzz_categories, questionData.category)
+          ? { game_state: "buzzing_open", active_player: "", buzz_locked: false, timer_end: 0 }
+          : { game_state: "question", active_player: roomData.turn_player || "", buzz_locked: true }),
         feedback: "",
       }
     );

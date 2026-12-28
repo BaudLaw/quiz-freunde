@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { isBuzzAll } from "@/lib/buzzAll";
+import { isVideoUrl } from "@/lib/media";
 import { isValidPlayerToken } from "@/lib/playerToken";
 import { supabase } from "@/lib/supabaseServer";
 
@@ -70,13 +72,33 @@ export async function POST(request: Request) {
   if (
     roomData.buzz_locked ||
     roomData.active_player ||
-    roomData.turn_player === playerName ||
     roomData.game_state !== "buzzing_open"
   ) {
     return NextResponse.json({
       data: { accepted: false },
       error: null,
     });
+  }
+
+  const { data: questionData, error: questionError } = await supabase
+    .from("questions")
+    .select("image_url, category")
+    .eq("room_code", roomCode)
+    .eq("question_number", roomData.current_question)
+    .maybeSingle();
+
+  if (questionError) {
+    return jsonError(questionError.message, 500);
+  }
+
+  const buzzAll = isBuzzAll(
+    roomData.all_buzz_categories,
+    questionData?.category
+  );
+
+  // Im normalen Modus buzzert der Spieler am Zug nicht.
+  if (!buzzAll && roomData.turn_player === playerName) {
+    return NextResponse.json({ data: { accepted: false }, error: null });
   }
 
   const { data: playerData, error: playerError } = await supabase
@@ -115,6 +137,32 @@ export async function POST(request: Request) {
       data: { accepted: false },
       error: null,
     });
+  }
+
+  if (buzzAll || isVideoUrl(questionData?.image_url)) {
+    // Der erste Buzz zaehlt sofort und haelt Video bzw. Ton an. Die Bedingungen sorgen dafuer, dass
+    // von gleichzeitigen Buzzes nur einer gewinnt.
+    const { data: claimed, error: claimError } = await supabase
+      .from("rooms")
+      .update({
+        game_state: "player_answering",
+        active_player: playerName,
+        buzz_locked: true,
+      })
+      .eq("code", roomCode)
+      .eq("current_question", roomData.current_question)
+      .eq("game_state", "buzzing_open")
+      .eq("active_player", "")
+      .select("id")
+      .maybeSingle();
+
+    if (claimError) {
+      return jsonError(claimError.message, 500);
+    }
+
+    if (!claimed) {
+      return NextResponse.json({ data: { accepted: false }, error: null });
+    }
   }
 
   const { error: insertError } = await supabase.from("buzzes").insert([

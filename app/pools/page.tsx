@@ -16,6 +16,7 @@ import AdminButton from "@/components/AdminButton";
 import AdminCard from "@/components/AdminCard";
 import AdminLayout from "@/components/AdminLayout";
 import PoolPackageImport from "@/components/PoolPackageImport";
+import { isVideoUrl } from "@/lib/media";
 
 type QuizSetOption = {
   id: string;
@@ -1252,7 +1253,7 @@ return (
 
     <input
         type="file"
-        accept="image/*"
+        accept="image/*,video/mp4,video/webm"
         onChange={(e) => {
         const file = e.target.files?.[0] ?? null;
         setImageFile(file);
@@ -1578,7 +1579,11 @@ return (
   <>
             <strong>{question.category}</strong>
             <p>{question.question}</p>
-            {question.image_url && (
+            {question.image_url && isVideoUrl(question.image_url) && (
+              <video src={question.image_url} controls preload="metadata" style={{ width: "100%", maxWidth: 400, marginTop: 12, marginBottom: 12 }} />
+            )}
+
+            {question.image_url && !isVideoUrl(question.image_url) && (
               <img
                   src={question.image_url}
                   alt="Fragebild"

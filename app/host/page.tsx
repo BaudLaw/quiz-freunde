@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import JSZip from "jszip";
+import { mimeType } from "@/lib/poolPackage";
 import AdminLayout from "@/components/AdminLayout";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
@@ -329,6 +330,8 @@ await loadQuizEditor(editingQuiz.id);
       "",
 
     is_played: false,
+
+    buzz_all: row.alle_buzzern || row["Alle buzzern"] || "",
   })
 );
 
@@ -455,7 +458,8 @@ async function processZipImport() {
 
     const uploadFileObject = new File(
       [blob],
-      fileName
+      fileName,
+      { type: mimeType(fileName) }
     );
 
     const lowerName = fileName.toLowerCase();
@@ -531,6 +535,8 @@ async function processZipImport() {
         ] || "",
 
       is_played: false,
+
+      buzz_all: row.alle_buzzern || row["Alle buzzern"] || "",
     })
   );
 
