@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { supabase } from "@/lib/supabaseServer";
@@ -79,37 +80,66 @@ export async function POST(request: Request) {
     return jsonError("Pflichtfelder fehlen.", 400);
   }
 
-  const questionsToInsert = questions.map((question, index) => ({
-    ...normalizeQuestion(question, index),
-    quiz_set_id: quizSetId,
-  }));
-
-  const { error: deleteError } = await supabase
+  // Zuerst lesen und speichern, erst danach loeschen: Schlaegt ein Schritt fehl,
+  // bleiben die bisherigen Fragen erhalten.
+  const { data: existing, error: loadError } = await supabase
     .from("questions")
-    .delete()
+    .select("id")
     .eq("quiz_set_id", quizSetId);
 
-  if (deleteError) {
-    return jsonError(deleteError.message, 500);
+  if (loadError) {
+    return jsonError(loadError.message, 500);
   }
 
-  if (questionsToInsert.length === 0) {
-    return NextResponse.json({
-      data: { savedCount: 0 },
-      error: null,
-    });
+  const existingIds = new Set<string>(
+    (existing || []).map((row) => String(row.id))
+  );
+  const usedIds = new Set<string>();
+
+  const questionsToSave = questions.map((question, index) => {
+    // Nur IDs aus diesem Quiz-Set uebernehmen. Bestehende Zeilen behalten so
+    // ihre ID und alle hier nicht genannten Spalten (z.B. source_pool_question_id).
+    const requestedId = typeof question.id === "string" ? question.id : "";
+    const id =
+      existingIds.has(requestedId) && !usedIds.has(requestedId)
+        ? requestedId
+        : randomUUID();
+    usedIds.add(id);
+
+    return {
+      id,
+      ...normalizeQuestion(question, index),
+      quiz_set_id: quizSetId,
+    };
+  });
+
+  if (questionsToSave.length > 0) {
+    // Eine einzige Anweisung: entweder wird alles gespeichert oder nichts.
+    const { error: saveError } = await supabase
+      .from("questions")
+      .upsert(questionsToSave, { onConflict: "id" });
+
+    if (saveError) {
+      return jsonError(saveError.message, 500);
+    }
   }
 
-  const { error: insertError } = await supabase
-    .from("questions")
-    .insert(questionsToInsert);
+  const removedIds = [...existingIds].filter((id) => !usedIds.has(id));
 
-  if (insertError) {
-    return jsonError(insertError.message, 500);
+  if (removedIds.length > 0) {
+    const { error: deleteError } = await supabase
+      .from("questions")
+      .delete()
+      .eq("quiz_set_id", quizSetId)
+      .in("id", removedIds);
+
+    if (deleteError) {
+      return jsonError(deleteError.message, 500);
+    }
   }
 
   return NextResponse.json({
-    data: { savedCount: questionsToInsert.length },
+    data: { savedCount: questionsToSave.length },
     error: null,
   });
 }
