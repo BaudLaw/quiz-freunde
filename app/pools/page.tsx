@@ -15,6 +15,7 @@ import { getQuizSets } from "@/lib/quizSets";
 import AdminButton from "@/components/AdminButton";
 import AdminCard from "@/components/AdminCard";
 import AdminLayout from "@/components/AdminLayout";
+import PoolPackageImport from "@/components/PoolPackageImport";
 
 type QuizSetOption = {
   id: string;
@@ -1087,6 +1088,17 @@ return (
         Angezeigt: {filteredQuestions.length} von {questions.length}
       </p>
     </div>
+
+    {selectedPoolId && (
+      <PoolPackageImport
+        key={selectedPoolId}
+        poolId={selectedPoolId}
+        onImported={async () => {
+          const { data } = await getPoolQuestions(selectedPoolId);
+          if (data) setQuestions(data);
+        }}
+      />
+    )}
 
     {selectedPoolId && (
       <div
