@@ -8,7 +8,8 @@ import {
 } from "react";
 import { selectHostedQuestion } from "@/lib/hostAdmin";
 import { getGameRoomData } from "@/lib/gameRoom";
-import VideoQuestion from "@/components/VideoQuestion";
+import MediaQuestion from "@/components/MediaQuestion";
+import { isBuzzAll } from "@/lib/buzzAll";
 import { isVideoUrl } from "@/lib/media";
 import QRCode from "react-qr-code";
 
@@ -34,8 +35,13 @@ export default function DisplayPage({
   const [timeLeft, setTimeLeft] =
   useState(0);
   const timerAudioRef = useRef<HTMLAudioElement | null>(null);
-  const videoRunning =
-    room?.game_state === "buzzing_open" && isVideoUrl(question?.image_url);
+  const isVideoQuestion = isVideoUrl(question?.image_url);
+  const buzzAll = isBuzzAll(room?.all_buzz_categories, question?.category);
+  // Diese Medien laufen ueber Buzzern und Antworten hinweg weiter.
+  const keepsMedia = isVideoQuestion || (buzzAll && !!question?.audio_url);
+  const mediaRunning =
+    keepsMedia &&
+    (room?.game_state === "question" || room?.game_state === "buzzing_open");
   const boardSelectSound =
   useRef<HTMLAudioElement | null>(null);
   const winnerSoundRef =
@@ -158,10 +164,10 @@ if (buzzCount === 0) {
 
     loadData();
 
-    const interval = setInterval(loadData, videoRunning ? 300 : 1000);
+    const interval = setInterval(loadData, mediaRunning ? 300 : 1000);
 
     return () => clearInterval(interval);
-  }, [roomCode, videoRunning]);
+  }, [roomCode, mediaRunning]);
 
 useEffect(() => {
   const interval = setInterval(() => {
@@ -332,9 +338,8 @@ useEffect(() => {
   }
 }, [room?.game_state]);
 
-  const isVideoQuestion = isVideoUrl(question?.image_url);
-  const videoActive =
-    isVideoQuestion &&
+  const mediaActive =
+    keepsMedia &&
     ["question", "buzzing_open", "player_answering"].includes(room?.game_state);
 
   if (!room) {
@@ -575,25 +580,29 @@ useEffect(() => {
           </div>
         )}
 
-        {videoActive && (
+        {mediaActive && (
   <div className="flex min-h-0 flex-1 flex-col gap-3 px-10">
-    <div
-      className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-3 text-center text-4xl font-black ${
-        room.active_player ? "bg-yellow-500 text-black" : "bg-red-600"
-      }`}
-    >
-      {room.active_player || "BUZZER FREI"}
-    </div>
+    {room.game_state !== "question" && (
+      <div
+        className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-3 text-center text-4xl font-black ${
+          room.active_player ? "bg-yellow-500 text-black" : "bg-red-600"
+        }`}
+      >
+        {room.active_player || "BUZZER FREI"}
+      </div>
+    )}
     <p className="text-center text-3xl font-black">{question.question}</p>
-    <VideoQuestion
+    <MediaQuestion
       key={question.id}
-      src={question.image_url}
-      playing={room.game_state === "buzzing_open"}
+      kind={isVideoQuestion ? "video" : "audio"}
+      src={isVideoQuestion ? question.image_url : question.audio_url}
+      imageSrc={isVideoQuestion ? undefined : question.image_url}
+      playing={mediaRunning}
     />
   </div>
 )}
 
-        {room.game_state === "question" && question && !isVideoQuestion && (
+        {room.game_state === "question" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center px-10">
     <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-16 py-12 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
       <div>{question.question}</div>
@@ -628,7 +637,7 @@ useEffect(() => {
   </div>
 )}
 
-{room.game_state === "buzzing_open" && question && !isVideoQuestion && (
+{room.game_state === "buzzing_open" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center gap-8 px-10">
     <div className="mx-auto w-full max-w-5xl rounded-3xl bg-red-600 px-8 py-5 text-center text-5xl font-black shadow-2xl quiz-panel-enter">
       BUZZER FREI
@@ -667,7 +676,7 @@ useEffect(() => {
   </div>
 )}
 
-{room.game_state === "player_answering" && question && !isVideoQuestion && (
+{room.game_state === "player_answering" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center gap-8 px-10">
     <div className="mx-auto w-full max-w-5xl rounded-3xl bg-yellow-500 px-8 py-5 text-center text-5xl font-black text-black shadow-2xl quiz-panel-enter">
       {room.active_player}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
+import { isMarked } from "@/lib/buzzAll";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -73,7 +74,16 @@ export async function POST(request: Request) {
 
   const { data: quizSet, error: quizSetError } = await supabase
     .from("quiz_sets")
-    .insert({ title })
+    .insert({
+      title,
+      all_buzz_categories: Array.from(
+        new Set(
+          questions
+            .filter((question) => isMarked(question.buzz_all))
+            .map((question) => String(question.category))
+        )
+      ),
+    })
     .select("id, title")
     .single();
 

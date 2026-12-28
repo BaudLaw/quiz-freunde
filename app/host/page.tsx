@@ -330,6 +330,8 @@ await loadQuizEditor(editingQuiz.id);
       "",
 
     is_played: false,
+
+    buzz_all: row.alle_buzzern || row["Alle buzzern"] || "",
   })
 );
 
@@ -533,6 +535,8 @@ async function processZipImport() {
         ] || "",
 
       is_played: false,
+
+      buzz_all: row.alle_buzzern || row["Alle buzzern"] || "",
     })
   );
 

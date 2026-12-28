@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { isMarked } from "@/lib/buzzAll";
 
 // Liest eine Fragentabelle (.xlsx oder .csv) und prueft sie gegen die Medien.
 
@@ -15,6 +16,7 @@ export type PackageRow = {
   question: string;
   solution: string;
   accepted: string[];
+  buzzAll: boolean;
   media: Partial<Record<MediaField, string>>;
 };
 
@@ -26,6 +28,7 @@ const columns: Record<string, string> = {
   frage: "question",
   "lösung": "solution",
   "auch richtig": "accepted",
+  "alle buzzern": "buzz_all",
   bild: "image",
   audio: "audio",
   "lösungsbild": "solution_image",
@@ -203,6 +206,7 @@ export function readRows(table: string[][], mediaSizes: Map<string, number>) {
       question: get("question"),
       solution: get("solution"),
       accepted: get("accepted").split("|").map((part) => part.trim()).filter(Boolean),
+      buzzAll: isMarked(get("buzz_all")),
       media: {},
     };
     const problems: string[] = [];
@@ -211,6 +215,7 @@ export function readRows(table: string[][], mediaSizes: Map<string, number>) {
     if (![1, 2, 3, 4, 5].includes(row.difficulty)) problems.push("Stufe muss 1 bis 5 sein");
     if (!row.question) problems.push("Frage fehlt");
     if (!row.solution) problems.push("Lösung fehlt");
+    if (get("buzz_all") && !row.buzzAll) problems.push('Bei "Alle buzzern" nur x oder leer');
 
     for (const field of ["image", "audio", "solution_image", "solution_audio"] as const) {
       const file = get(field);
@@ -231,6 +236,10 @@ export function readRows(table: string[][], mediaSizes: Map<string, number>) {
     if (problems.length > 0) errors.push(`Zeile ${line}: ${problems.join(", ")}.`);
     else rows.push(row);
   });
+
+  // Ein x in einer Zeile gilt fuer die ganze Kategorie.
+  const marked = new Set(rows.filter((row) => row.buzzAll).map((row) => row.category));
+  for (const row of rows) row.buzzAll = marked.has(row.category);
 
   if (rows.length === 0 && errors.length === 0) {
     errors.push("Die Tabelle enthält keine Fragen.");

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { isBuzzAll } from "@/lib/buzzAll";
 import { isVideoUrl } from "@/lib/media";
 import { isValidPlayerToken } from "@/lib/playerToken";
 import { supabase } from "@/lib/supabaseServer";
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
 
   const { data: questionData, error: questionError } = await supabase
     .from("questions")
-    .select("image_url")
+    .select("image_url, category")
     .eq("room_code", roomCode)
     .eq("question_number", roomData.current_question)
     .maybeSingle();
@@ -90,10 +91,13 @@ export async function POST(request: Request) {
     return jsonError(questionError.message, 500);
   }
 
-  const isVideoQuestion = isVideoUrl(questionData?.image_url);
+  const buzzAll = isBuzzAll(
+    roomData.all_buzz_categories,
+    questionData?.category
+  );
 
-  // Ausser bei Videofragen buzzert der Spieler am Zug nicht.
-  if (!isVideoQuestion && roomData.turn_player === playerName) {
+  // Im normalen Modus buzzert der Spieler am Zug nicht.
+  if (!buzzAll && roomData.turn_player === playerName) {
     return NextResponse.json({ data: { accepted: false }, error: null });
   }
 
@@ -135,8 +139,8 @@ export async function POST(request: Request) {
     });
   }
 
-  if (isVideoQuestion) {
-    // Der erste Buzz haelt das Video an. Die Bedingungen sorgen dafuer, dass
+  if (buzzAll || isVideoUrl(questionData?.image_url)) {
+    // Der erste Buzz zaehlt sofort und haelt Video bzw. Ton an. Die Bedingungen sorgen dafuer, dass
     // von gleichzeitigen Buzzes nur einer gewinnt.
     const { data: claimed, error: claimError } = await supabase
       .from("rooms")

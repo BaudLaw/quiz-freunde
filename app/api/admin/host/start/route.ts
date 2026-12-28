@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { toAnswerText } from "@/lib/answers";
 import { isAdminRequest } from "@/lib/adminRequest";
+import { BUZZ_ALL_TAG } from "@/lib/buzzAll";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
 
   const { data: quizSet } = await supabase
     .from("quiz_sets")
-    .select("id, title")
+    .select("id, title, all_buzz_categories")
     .eq("id", quizSetId)
     .maybeSingle();
 
@@ -167,6 +168,34 @@ export async function POST(request: Request) {
     );
   }
 
+  const poolIds = questionsData
+    .map((question) => question.source_pool_question_id)
+    .filter(Boolean);
+  const { data: poolTags, error: poolTagsError } = poolIds.length
+    ? await supabase.from("pool_questions").select("id, tags").in("id", poolIds)
+    : { data: [], error: null };
+
+  if (poolTagsError) {
+    return NextResponse.json(
+      { data: null, error: { message: poolTagsError.message } },
+      { status: 500 }
+    );
+  }
+
+  const markedIds = new Set(
+    (poolTags || [])
+      .filter((entry) => entry.tags?.includes(BUZZ_ALL_TAG))
+      .map((entry) => entry.id)
+  );
+  const buzzAllCategories = Array.from(
+    new Set<string>([
+      ...(quizSet?.all_buzz_categories || []),
+      ...questionsData
+        .filter((question) => markedIds.has(question.source_pool_question_id))
+        .map((question) => question.category),
+    ])
+  );
+
   const newRoomCode = generateCode();
 
   const { error: roomError } = await supabase.from("rooms").insert([
@@ -179,6 +208,7 @@ export async function POST(request: Request) {
       active_player: "",
       buzz_locked: false,
       feedback: "",
+      all_buzz_categories: buzzAllCategories,
     },
   ]);
 
