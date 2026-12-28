@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { toAnswerText } from "@/lib/answers";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { supabase } from "@/lib/supabaseServer";
 
@@ -121,6 +122,7 @@ export async function POST(request: Request) {
 
   const questionsToInsert = questions.map((question) => ({
     ...question,
+    accepted_answers: toAnswerText(question.accepted_answers),
     room_code: "GENERATED",
   }));
 

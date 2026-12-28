@@ -50,6 +50,8 @@ export async function GET(request: Request) {
   const poolId = optionalString(url.searchParams.get("poolId"));
   const category = optionalString(url.searchParams.get("category"));
   const difficulty = Number(url.searchParams.get("difficulty"));
+  // Ohne Parameter ergibt Number(null) 0: dann darf nicht gefiltert werden.
+  const hasDifficulty = Number.isInteger(difficulty) && difficulty > 0;
   const isActive = url.searchParams.get("isActive");
   const limit = Number(url.searchParams.get("limit"));
 
@@ -63,7 +65,7 @@ export async function GET(request: Request) {
     query = query.eq("category", category);
   }
 
-  if (Number.isInteger(difficulty)) {
+  if (hasDifficulty) {
     query = query.eq("difficulty", difficulty);
   }
 
@@ -79,7 +81,7 @@ export async function GET(request: Request) {
     query = query.limit(limit);
   }
 
-  if (category || Number.isInteger(difficulty)) {
+  if (category || hasDifficulty) {
     query = query
       .order("usage_count", { ascending: true })
       .order("last_used_at", { ascending: true, nullsFirst: true });

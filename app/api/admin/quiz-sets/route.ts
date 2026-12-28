@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { toAnswerText } from "@/lib/answers";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { supabase } from "@/lib/supabaseServer";
 
@@ -213,7 +214,7 @@ export async function POST(request: Request) {
     points: question.points,
     question: question.question,
     solution: question.solution,
-    accepted_answers: question.accepted_answers || [],
+    accepted_answers: toAnswerText(question.accepted_answers),
     host_notes: question.host_notes || "",
     image_url: question.image_url || "",
     audio_url: question.audio_url || "",

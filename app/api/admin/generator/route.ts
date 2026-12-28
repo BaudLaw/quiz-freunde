@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { toAnswerText } from "@/lib/answers";
 import { isAdminRequest } from "@/lib/adminRequest";
 import type { PoolQuestion } from "@/lib/poolTypes";
 import { pointsFromDifficulty } from "@/lib/poolTypes";
@@ -161,7 +162,7 @@ export async function POST(request: Request) {
     points: pointsFromDifficulty(poolQuestion.difficulty),
     question: poolQuestion.question,
     solution: poolQuestion.solution,
-    accepted_answers: poolQuestion.accepted_answers ?? [],
+    accepted_answers: toAnswerText(poolQuestion.accepted_answers),
     host_notes: poolQuestion.host_notes,
     image_url: poolQuestion.image_url,
     audio_url: poolQuestion.audio_url,
