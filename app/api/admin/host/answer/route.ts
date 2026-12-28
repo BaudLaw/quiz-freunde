@@ -20,12 +20,17 @@ async function loadRoom(roomCode: string) {
   return supabase.from("rooms").select("*").eq("code", roomCode).maybeSingle();
 }
 
+// Nur in diesen Zustaenden darf bewertet oder aufgeloest werden.
+const answeringStates = ["question", "buzzing_open", "player_answering"];
+
+// Spielreihenfolge ist die Reihenfolge des Beitritts, nicht die Rangliste.
 async function loadPlayers(roomCode: string) {
   return supabase
     .from("players")
     .select("*")
     .eq("room_code", roomCode)
-    .order("score", { ascending: false });
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
 }
 
 async function loadCurrentQuestion(roomCode: string, questionNumber: number) {
@@ -64,11 +69,21 @@ async function moveToSolution(roomCode: string, feedback: string) {
     return { data: null, error: playersError };
   }
 
+  // Schon aufgeloest (z.B. Doppelklick): nichts veraendern.
+  if (!answeringStates.includes(roomData?.game_state)) {
+    return { data: { room: roomData, changed: false }, error: null };
+  }
+
   const players = playersData || [];
-  const currentIndex = roomData?.turn_index || 0;
+  const turnIndex = players.findIndex(
+    (player) => player.player_name === roomData.turn_player
+  );
+  const currentIndex = turnIndex >= 0 ? turnIndex : roomData.turn_index || 0;
   const nextIndex = players.length > 0 ? (currentIndex + 1) % players.length : 0;
   const nextPlayer = players[nextIndex];
 
+  // Die Bedingung auf den Zustand sorgt dafuer, dass von zwei gleichzeitigen
+  // Anfragen nur eine durchkommt.
   const { data, error } = await supabase
     .from("rooms")
     .update({
@@ -81,6 +96,7 @@ async function moveToSolution(roomCode: string, feedback: string) {
       turn_player: nextPlayer?.player_name || "",
     })
     .eq("code", roomCode)
+    .in("game_state", answeringStates)
     .select("*")
     .maybeSingle();
 
@@ -88,7 +104,7 @@ async function moveToSolution(roomCode: string, feedback: string) {
     return { data: null, error };
   }
 
-  return { data: { room: data }, error: null };
+  return { data: { room: data || roomData, changed: Boolean(data) }, error: null };
 }
 
 export async function POST(request: Request) {
@@ -126,9 +142,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       data: {
-        ...solutionResult.data,
+        room: solutionResult.data?.room,
         shouldClearFeedback: false,
-        shouldFinishAfterDelay: remainingResult.data,
+        shouldFinishAfterDelay:
+          solutionResult.data?.changed && remainingResult.data,
       },
       error: null,
     });
@@ -165,6 +182,23 @@ export async function POST(request: Request) {
       return jsonError(questionError.message, 500);
     }
 
+    const solutionResult = await moveToSolution(roomCode, "correct");
+
+    if (solutionResult.error) {
+      return jsonError(solutionResult.error.message, 500);
+    }
+
+    if (!solutionResult.data?.changed) {
+      return NextResponse.json({
+        data: {
+          room: solutionResult.data?.room,
+          shouldClearFeedback: false,
+          shouldFinishAfterDelay: false,
+        },
+        error: null,
+      });
+    }
+
     if (playerData && questionData) {
       const { error: scoreError } = await supabase
         .from("players")
@@ -174,14 +208,11 @@ export async function POST(request: Request) {
         .eq("id", playerData.id);
 
       if (scoreError) {
-        return jsonError(scoreError.message, 500);
+        return jsonError(
+          `Punkte fuer ${answeringPlayer} konnten nicht gebucht werden: ${scoreError.message}`,
+          500
+        );
       }
-    }
-
-    const solutionResult = await moveToSolution(roomCode, "correct");
-
-    if (solutionResult.error) {
-      return jsonError(solutionResult.error.message, 500);
     }
 
     const remainingResult = await hasNoRemainingQuestions(roomCode);
@@ -192,7 +223,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       data: {
-        ...solutionResult.data,
+        room: solutionResult.data.room,
         shouldClearFeedback: true,
         shouldFinishAfterDelay: remainingResult.data,
       },
@@ -207,7 +238,44 @@ export async function POST(request: Request) {
       return jsonError(roomError.message, 500);
     }
 
-    if (roomData?.active_player) {
+    const ignored = NextResponse.json({
+      data: {
+        room: roomData,
+        shouldClearFeedback: false,
+        shouldFinishAfterDelay: false,
+      },
+      error: null,
+    });
+
+    if (!answeringStates.includes(roomData?.game_state)) {
+      return ignored;
+    }
+
+    // Zuerst den Buzzer oeffnen: Nur die erste von zwei gleichzeitigen Anfragen
+    // findet noch denselben antwortenden Spieler und darf Punkte abziehen.
+    const { data: claimedRoom, error: claimError } = await supabase
+      .from("rooms")
+      .update({
+        game_state: "buzzing_open",
+        active_player: "",
+        buzz_locked: true,
+        timer_end: 0,
+      })
+      .eq("code", roomCode)
+      .eq("active_player", roomData.active_player || "")
+      .in("game_state", answeringStates)
+      .select("*")
+      .maybeSingle();
+
+    if (claimError) {
+      return jsonError(claimError.message, 500);
+    }
+
+    if (!claimedRoom) {
+      return ignored;
+    }
+
+    if (roomData.active_player) {
       const { data: playerData, error: playerError } = await supabase
         .from("players")
         .select("*")
@@ -269,11 +337,8 @@ export async function POST(request: Request) {
     const { data, error } = await supabase
       .from("rooms")
       .update({
-        game_state: "buzzing_open",
-        active_player: "",
         buzz_locked: false,
         feedback: "wrong",
-        timer_end: 0,
       })
       .eq("code", roomCode)
       .select("*")

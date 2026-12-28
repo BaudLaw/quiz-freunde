@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       .from("players")
       .select("*")
       .eq("room_code", roomCode)
-      .order("score", { ascending: false });
+      .order("created_at", { ascending: true });
 
     if (playersError) {
       return jsonError(playersError.message, 500);
