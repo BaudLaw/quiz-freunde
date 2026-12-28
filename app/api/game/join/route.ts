@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { createPlayerToken, isValidPlayerToken } from "@/lib/playerToken";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -7,6 +8,7 @@ export const runtime = "nodejs";
 type JoinInput = {
   roomCode?: unknown;
   playerName?: unknown;
+  token?: unknown;
 };
 
 function jsonError(message: string, status: number) {
@@ -77,23 +79,35 @@ export async function POST(request: Request) {
   }
 
   if (existingPlayer) {
-    return jsonError("Name bereits vergeben.", 409);
+    // Wiedereinstieg: nur das Geraet mit dem passenden Token darf zurueck.
+    if (!isValidPlayerToken(String(existingPlayer.id), input.token)) {
+      return jsonError("Name bereits vergeben.", 409);
+    }
+
+    return NextResponse.json({
+      data: { room: roomData, token: input.token },
+      error: null,
+    });
   }
 
-  const { error: insertError } = await supabase.from("players").insert([
-    {
-      room_code: roomCode,
-      player_name: playerName,
-      score: 0,
-    },
-  ]);
+  const { data: newPlayer, error: insertError } = await supabase
+    .from("players")
+    .insert([
+      {
+        room_code: roomCode,
+        player_name: playerName,
+        score: 0,
+      },
+    ])
+    .select("id")
+    .single();
 
   if (insertError) {
     return jsonError(insertError.message, 500);
   }
 
   return NextResponse.json({
-    data: { room: roomData },
+    data: { room: roomData, token: createPlayerToken(String(newPlayer.id)) },
     error: null,
   });
 }

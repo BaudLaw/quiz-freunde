@@ -6,6 +6,32 @@ import { joinGameRoom, sendGameBuzz } from "@/lib/gameActions";
 import { getGameRoomData } from "@/lib/gameRoom";
 import { Suspense } from "react";
 
+const STORAGE_KEY = "baudiful_player";
+
+type StoredPlayer = { roomCode: string; name: string; token: string };
+
+// Speicherzugriffe koennen in manchen Browsern fehlschlagen.
+function readStoredPlayer(): StoredPlayer | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    return value?.roomCode && value?.name && value?.token ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function storePlayer(player: StoredPlayer | null) {
+  try {
+    if (player) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch {
+    // Ohne Speicher funktioniert das Spiel, nur der Wiedereinstieg nicht.
+  }
+}
+
 function JoinPageContent() {
   const [name, setName] = useState("");
   const [roomCode, setRoomCode] = useState("");
@@ -17,7 +43,52 @@ function JoinPageContent() {
   const [isBlocked, setIsBlocked] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
+  const [token, setToken] = useState("");
+
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const stored = readStoredPlayer();
+    if (!stored) return;
+
+    const linkedRoom = searchParams.get("room")?.toUpperCase();
+    if (linkedRoom && linkedRoom !== stored.roomCode) return;
+
+    let cancelled = false;
+
+    async function rejoin(player: StoredPlayer) {
+      const { data, error } = await joinGameRoom(
+        player.roomCode,
+        player.name,
+        player.token
+      );
+
+      if (cancelled) return;
+
+      if (error) {
+        // Nur verwerfen, wenn der Raum weg oder der Name neu vergeben ist.
+        if (
+          error.message === "Raum nicht gefunden." ||
+          error.message === "Name bereits vergeben."
+        ) {
+          storePlayer(null);
+        }
+        return;
+      }
+
+      setName(player.name);
+      setRoomCode(player.roomCode);
+      setToken(data?.token || player.token);
+      setRoom(data?.room || null);
+      setHasJoined(true);
+    }
+
+    rejoin(stored).catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams]);
 
   useEffect(() => {
     const room = searchParams.get("room");
@@ -51,6 +122,7 @@ function JoinPageContent() {
     }
 
     if (!data?.room) {
+      storePlayer(null);
       setRoom(null);
       setHasJoined(false);
       setPlayers([]);
@@ -79,7 +151,15 @@ setLeaderboard(data.leaderboard || []);
       return;
     }
 
-    const { data, error } = await joinGameRoom(roomCode, name);
+    const playerName = name.trim();
+    const code = roomCode.trim();
+    const stored = readStoredPlayer();
+    const storedToken =
+      stored?.roomCode === code && stored.name === playerName
+        ? stored.token
+        : undefined;
+
+    const { data, error } = await joinGameRoom(code, playerName, storedToken);
 
     if (error) {
       setStatusMessage("");
@@ -87,11 +167,15 @@ setLeaderboard(data.leaderboard || []);
       return;
     }
 
+    const newToken = data?.token || "";
+    storePlayer({ roomCode: code, name: playerName, token: newToken });
+
+    setName(playerName);
+    setRoomCode(code);
+    setToken(newToken);
     setRoom(data?.room || null);
     setStatusMessage("");
     setHasJoined(true);
-
-    await loadRoomData();
   }
 
   async function buzz() {
@@ -106,7 +190,7 @@ setLeaderboard(data.leaderboard || []);
     return;
   }
 
-  const { error } = await sendGameBuzz(roomCode, name);
+  const { error } = await sendGameBuzz(roomCode, name, token);
 
   if (error) {
     alert(error.message);

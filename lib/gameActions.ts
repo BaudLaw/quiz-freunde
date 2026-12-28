@@ -26,18 +26,26 @@ async function postGameAction<T>(url: string, body: unknown, fallback: string) {
   return result;
 }
 
-export async function joinGameRoom(roomCode: string, playerName: string) {
-  return postGameAction<{ room: unknown }>(
+export async function joinGameRoom(
+  roomCode: string,
+  playerName: string,
+  token?: string
+) {
+  return postGameAction<{ room: unknown; token: string }>(
     "/api/game/join",
-    { roomCode, playerName },
+    { roomCode, playerName, token },
     "Raum konnte nicht betreten werden."
   );
 }
 
-export async function sendGameBuzz(roomCode: string, playerName: string) {
+export async function sendGameBuzz(
+  roomCode: string,
+  playerName: string,
+  token: string
+) {
   return postGameAction<{ accepted: boolean }>(
     "/api/game/buzz",
-    { roomCode, playerName },
+    { roomCode, playerName, token },
     "Buzzer konnte nicht gesendet werden."
   );
 }

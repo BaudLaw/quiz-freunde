@@ -454,14 +454,14 @@ useEffect(() => {
             <div className="mt-10 flex justify-center">
               <div className="rounded-3xl bg-white p-6">
                 <QRCode
-                value={`${window.location.origin}/join`}
+                value={`${window.location.origin}/join?room=${roomCode}`}
                 size={220}
                 />
               </div>
             </div>
 
               <p className="mt-6 text-2xl text-slate-400">
-              QR-Code scannen und Raumcode eingeben
+              QR-Code scannen und Namen eingeben
               </p>
             </div>
 
