@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { runMediaCommand, type MediaCommand } from "@/lib/media";
 
 // Video oder Audio bleibt waehrend Buzzern und Antworten eingebunden, damit es
 // an der gleichen Stelle weiterlaeuft.
@@ -10,15 +11,19 @@ export default function MediaQuestion({
   imageSrc,
   onImageClick,
   playing,
+  command,
 }: {
   src: string;
   kind: "video" | "audio";
   imageSrc?: string;
   onImageClick?: () => void;
   playing: boolean;
+  command?: MediaCommand | null;
 }) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [needsClick, setNeedsClick] = useState(false);
+  // Befehle, die schon vor dieser Frage gesendet wurden, gelten nicht.
+  const lastCommandRef = useRef(command?.id);
 
   useEffect(() => {
     const media = mediaRef.current;
@@ -34,6 +39,14 @@ export default function MediaQuestion({
       );
     }
   }, [playing, src]);
+
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (!media || !command || command.id === lastCommandRef.current) return;
+
+    lastCommandRef.current = command.id;
+    runMediaCommand(media, command);
+  }, [command]);
 
   const setRef = (element: HTMLMediaElement | null) => {
     mediaRef.current = element;

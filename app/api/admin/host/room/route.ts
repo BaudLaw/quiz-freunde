@@ -11,6 +11,7 @@ type HostRoomActionInput = {
   gameState?: unknown;
   playerName?: unknown;
   questionId?: unknown;
+  command?: unknown;
 };
 
 const allowedGameStates = new Set([
@@ -304,6 +305,25 @@ export async function POST(request: Request) {
       active_player: playerName,
       game_state: "player_answering",
       buzz_locked: true,
+    });
+
+    if (error) {
+      return jsonError(error.message, 500);
+    }
+
+    return NextResponse.json({ data: { room: data }, error: null });
+  }
+
+  if (action === "media-control") {
+    const command = input.command;
+
+    if (command !== "play" && command !== "pause" && command !== "restart") {
+      return jsonError("Unbekannter Medienbefehl.", 400);
+    }
+
+    // Die neue id sagt der Anzeige, dass der Befehl noch auszufuehren ist.
+    const { data, error } = await updateRoom(roomCode, {
+      media_command: { id: Date.now(), action: command },
     });
 
     if (error) {

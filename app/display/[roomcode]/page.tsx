@@ -9,7 +9,7 @@ import {
 import { selectHostedQuestion } from "@/lib/hostAdmin";
 import { getGameRoomData } from "@/lib/gameRoom";
 import MediaQuestion from "@/components/MediaQuestion";
-import { isVideoUrl } from "@/lib/media";
+import { isVideoUrl, runMediaCommand } from "@/lib/media";
 import QRCode from "react-qr-code";
 
 
@@ -324,6 +324,20 @@ useEffect(() => {
   }
 }, [room?.game_state]);
 
+  // Befehle vom Admin fuer den Loesungston.
+  const lastCommandRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const command = room?.media_command;
+    if (!room) return;
+    const id = command?.id ?? 0;
+    const first = lastCommandRef.current === undefined;
+    if (id === lastCommandRef.current) return;
+    lastCommandRef.current = id;
+    if (!first && command && room.game_state === "solution" && solutionAudioRef.current) {
+      runMediaCommand(solutionAudioRef.current, command);
+    }
+  }, [room]);
+
   const mediaActive =
     keepsMedia &&
     ["question", "buzzing_open", "player_answering"].includes(room?.game_state);
@@ -585,6 +599,7 @@ useEffect(() => {
       imageSrc={isVideoQuestion ? undefined : question.image_url}
       onImageClick={() => setZoomedImage(question.image_url)}
       playing={mediaRunning}
+      command={room.media_command}
     />
   </div>
 )}

@@ -9,6 +9,7 @@ type HostRoomActionInput = {
   gameState?: string;
   playerName?: string;
   questionId?: string;
+  command?: string;
 };
 
 type DeleteHostEditorQuestionInput = {
@@ -129,6 +130,17 @@ export async function assignHostedBuzzAnswer(
     action: "assign-buzz-answer",
     roomCode,
     playerName,
+  });
+}
+
+export async function controlHostedMedia(
+  roomCode: string,
+  command: "play" | "pause" | "restart"
+) {
+  return runHostRoomAction({
+    action: "media-control",
+    roomCode,
+    command,
   });
 }
 
