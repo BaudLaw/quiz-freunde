@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sameTeam } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -93,12 +94,10 @@ export async function GET(request: Request) {
   const blockedBuzzQuery = playerName
     ? await supabase
         .from("buzzes")
-        .select("id")
+        .select("player_name")
         .eq("room_code", roomCode)
         .eq("question_number", roomData.current_question)
-        .eq("player_name", playerName)
         .eq("is_blocked", true)
-        .limit(1)
     : { data: [], error: null };
 
   if (blockedBuzzQuery.error) {
@@ -113,7 +112,9 @@ export async function GET(request: Request) {
       question: questionData || null,
       allQuestions: allQuestionsQuery.data || [],
       buzzes: buzzData || [],
-      isBlocked: (blockedBuzzQuery.data?.length || 0) > 0,
+      isBlocked: (blockedBuzzQuery.data || []).some((entry) =>
+        sameTeam(playerData || [], entry.player_name, playerName)
+      ),
     },
     error: null,
   });

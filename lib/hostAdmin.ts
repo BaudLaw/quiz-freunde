@@ -11,6 +11,7 @@ type HostRoomActionInput = {
   questionId?: string;
   command?: string;
   show?: boolean;
+  assignments?: Array<{ name: string; team: number }>;
 };
 
 type DeleteHostEditorQuestionInput = {
@@ -147,6 +148,13 @@ export async function controlHostedMedia(
 
 export async function showHostedOptions(roomCode: string, show: boolean) {
   return runHostRoomAction({ action: "show-options", roomCode, show });
+}
+
+export async function setHostedTeams(
+  roomCode: string,
+  assignments: Array<{ name: string; team: number }>
+) {
+  return runHostRoomAction({ action: "set-teams", roomCode, assignments });
 }
 
 export async function clearHostedFeedback(roomCode: string) {

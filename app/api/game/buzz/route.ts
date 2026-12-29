@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { isBuzzAll } from "@/lib/buzzAll";
 import { isVideoUrl } from "@/lib/media";
+import { sameTeam } from "@/lib/teams";
 import { isValidPlayerToken } from "@/lib/playerToken";
 import { supabase } from "@/lib/supabaseServer";
 
@@ -96,8 +97,20 @@ export async function POST(request: Request) {
     questionData?.category
   );
 
-  // Im normalen Modus buzzert der Spieler am Zug nicht.
-  if (!buzzAll && roomData.turn_player === playerName) {
+  const { data: roomPlayers, error: roomPlayersError } = await supabase
+    .from("players")
+    .select("*")
+    .eq("room_code", roomCode);
+
+  if (roomPlayersError) {
+    return jsonError(roomPlayersError.message, 500);
+  }
+
+  // Im normalen Modus buzzert die Gruppe (oder der Spieler) am Zug nicht.
+  if (
+    !buzzAll &&
+    sameTeam(roomPlayers || [], roomData.turn_player, playerName)
+  ) {
     return NextResponse.json({ data: { accepted: false }, error: null });
   }
 
@@ -137,6 +150,26 @@ export async function POST(request: Request) {
       data: { accepted: false },
       error: null,
     });
+  }
+
+  // Nach einer falschen Antwort ist die ganze Gruppe gesperrt.
+  const { data: blocked, error: blockedError } = await supabase
+    .from("buzzes")
+    .select("player_name")
+    .eq("room_code", roomCode)
+    .eq("question_number", roomData.current_question)
+    .eq("is_blocked", true);
+
+  if (blockedError) {
+    return jsonError(blockedError.message, 500);
+  }
+
+  if (
+    (blocked || []).some((entry) =>
+      sameTeam(roomPlayers || [], entry.player_name, playerName)
+    )
+  ) {
+    return NextResponse.json({ data: { accepted: false }, error: null });
   }
 
   if (

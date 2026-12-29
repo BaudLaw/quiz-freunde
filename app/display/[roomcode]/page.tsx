@@ -10,6 +10,8 @@ import { selectHostedQuestion } from "@/lib/hostAdmin";
 import { getGameRoomData } from "@/lib/gameRoom";
 import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
+import TeamBoards from "@/components/TeamBoards";
+import { hasTeams, teamOf } from "@/lib/teams";
 import { isVideoUrl, runMediaCommand } from "@/lib/media";
 import QRCode from "react-qr-code";
 
@@ -25,6 +27,7 @@ export default function DisplayPage({
   const [room, setRoom] = useState<any>(null);
   const [question, setQuestion] = useState<any>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [buzzedNames, setBuzzedNames] = useState<string[]>([]);
   const [allQuestions, setAllQuestions] = useState<any[]>([]);
   const lastBuzzCountRef = useRef(0);
   const [flash, setFlash] = useState("");
@@ -141,6 +144,7 @@ console.log("DISPLAY ALL QUESTIONS", allQuestionsData);
 console.log("DISPLAY CURRENT QUESTION DATA", questionData);
 
       setLeaderboard(data.leaderboard || []);
+      setBuzzedNames((data.buzzes || []).map((buzz: any) => buzz.player_name));
       const buzzData = data.buzzes || [];
 
 const buzzCount = buzzData?.length || 0;
@@ -339,6 +343,8 @@ useEffect(() => {
     }
   }, [room]);
 
+  const teams = hasTeams(leaderboard);
+  const activeTeam = teamOf(leaderboard, room?.active_player);
   const showOptions = room?.options_question === room?.current_question;
   const mediaActive =
     keepsMedia &&
@@ -435,6 +441,8 @@ useEffect(() => {
             room.game_state !== "lobby" && (
               <p className="text-xl text-white font-bold">
                 Am Zug: {room.turn_player}
+                {teamOf(leaderboard, room.turn_player) &&
+                  ` (Team ${teamOf(leaderboard, room.turn_player)?.name})`}
               </p>
           )}
           </div>
@@ -458,31 +466,31 @@ useEffect(() => {
 
         {room.game_state === "lobby" && (
           <div className="gap-4 text-center">
-            <div className="bg-slate-900 rounded-3xl p-12">
+            <div className={`bg-slate-900 rounded-3xl ${teams ? "p-3" : "p-12"}`}>
               
-              <p className="text-3xl text-slate-400 mt-6">
+              <p className={`text-3xl text-slate-400 ${teams ? "" : "mt-6"}`}>
                 Raumcode
               </p>
 
-              <p className="text-8xl font-black tracking-widest mt-4">
+              <p className={`font-black tracking-widest ${teams ? "text-6xl" : "text-8xl mt-4"}`}>
                 {roomCode}
               </p>
 
-            <div className="mt-10 flex justify-center">
-              <div className="rounded-3xl bg-white p-6">
+            <div className={`flex justify-center ${teams ? "mt-3" : "mt-10"}`}>
+              <div className={`rounded-3xl bg-white ${teams ? "p-3" : "p-6"}`}>
                 <QRCode
                 value={`${window.location.origin}/join?room=${roomCode}`}
-                size={220}
+                size={teams ? 180 : 220}
                 />
               </div>
             </div>
 
-              <p className="mt-6 text-2xl text-slate-400">
+              <p className={`text-2xl text-slate-400 ${teams ? "mt-2" : "mt-6"}`}>
               QR-Code scannen und Namen eingeben
               </p>
             </div>
 
-            <div className="bg-slate-900 rounded-3xl p-4">
+            <div className={teams ? "hidden" : "bg-slate-900 rounded-3xl p-4"}>
               <p className="text-3xl font-bold">
                 Spieler verbunden: {leaderboard.length}
               </p>
@@ -587,7 +595,9 @@ useEffect(() => {
     {room.game_state !== "question" && (
       <div
         className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-3 text-center text-4xl font-black ${
-          room.active_player ? "bg-yellow-500 text-black" : "bg-red-600"
+          room.active_player
+            ? activeTeam?.solid || "bg-yellow-500 text-black"
+            : "bg-red-600"
         }`}
       >
         {room.active_player || "BUZZER FREI"}
@@ -657,7 +667,11 @@ useEffect(() => {
 
 {room.game_state === "player_answering" && question && !keepsMedia && (
   <div className="flex flex-1 flex-col justify-center gap-8 px-10">
-    <div className="mx-auto w-full max-w-5xl rounded-3xl bg-yellow-500 px-8 py-5 text-center text-5xl font-black text-black shadow-2xl quiz-panel-enter">
+    <div
+      className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-5 text-center text-5xl font-black shadow-2xl quiz-panel-enter ${
+        activeTeam?.solid || "bg-yellow-500 text-black"
+      }`}
+    >
       {room.active_player}
     </div>
 
@@ -761,7 +775,13 @@ useEffect(() => {
               Winner
             </h2>
 
-            <div className="relative z-10 flex w-full max-w-5xl items-end justify-center gap-4">
+            {teams && (
+              <div className="relative z-10 w-full max-w-6xl">
+                <TeamBoards players={leaderboard} ranked />
+              </div>
+            )}
+
+            <div className={teams ? "hidden" : "relative z-10 flex w-full max-w-5xl items-end justify-center gap-4"}>
 
               {leaderboard[1] && (
                 <div className="quiz-panel flex h-60 flex-1 flex-col items-center justify-center rounded-3xl border-4 border-purple-400/60 p-4 shadow-2xl">
@@ -808,7 +828,15 @@ useEffect(() => {
 
         <div className="quiz-panel rounded-3xl p-3">
 
-{room.game_state !== "finished" && (
+{room.game_state !== "finished" && teams && (
+  <TeamBoards
+    players={leaderboard}
+    activePlayer={room.active_player}
+    turnPlayer={room.turn_player}
+    buzzed={buzzedNames}
+  />
+)}
+{room.game_state !== "finished" && !teams && (
   <div
   className="mt-auto grid gap-3"
   style={{

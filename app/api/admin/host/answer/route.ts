@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { isVideoUrl } from "@/lib/media";
 import { isBuzzAll } from "@/lib/buzzAll";
+import { hasTeams, nextTeamTurn, sameTeam } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -84,6 +85,10 @@ async function moveToSolution(roomCode: string, feedback: string) {
   const nextIndex = players.length > 0 ? (currentIndex + 1) % players.length : 0;
   const nextPlayer = players[nextIndex];
 
+  const nextTurn = hasTeams(players)
+    ? nextTeamTurn(players, roomData.turn_player, roomData.turn_index || 0)
+    : { turn_index: nextIndex, turn_player: nextPlayer?.player_name || "" };
+
   // Die Bedingung auf den Zustand sorgt dafuer, dass von zwei gleichzeitigen
   // Anfragen nur eine durchkommt.
   const { data, error } = await supabase
@@ -94,8 +99,7 @@ async function moveToSolution(roomCode: string, feedback: string) {
       timer_end: 0,
       active_player: "",
       buzz_locked: true,
-      turn_index: nextIndex,
-      turn_player: nextPlayer?.player_name || "",
+      ...nextTurn,
     })
     .eq("code", roomCode)
     .in("game_state", answeringStates)
@@ -342,6 +346,29 @@ export async function POST(request: Request) {
 
       if (insertBuzzError) {
         return jsonError(insertBuzzError.message, 500);
+      }
+
+      // Weitere Buzzes derselben Gruppe verfallen mit.
+      const { data: players, error: playersError } = await loadPlayers(roomCode);
+
+      if (playersError) {
+        return jsonError(playersError.message, 500);
+      }
+
+      const teammates = (players || [])
+        .map((player) => player.player_name)
+        .filter((name) => sameTeam(players || [], name, roomData.active_player));
+
+      const { error: teamBuzzError } = await supabase
+        .from("buzzes")
+        .delete()
+        .eq("room_code", roomCode)
+        .eq("question_number", roomData.current_question)
+        .eq("is_blocked", false)
+        .in("player_name", teammates);
+
+      if (teamBuzzError) {
+        return jsonError(teamBuzzError.message, 500);
       }
     }
 
