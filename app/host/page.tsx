@@ -7,6 +7,8 @@ import { mimeType } from "@/lib/poolPackage";
 import { isVideoUrl } from "@/lib/media";
 import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
+import TeamSetup from "@/components/TeamSetup";
+import { teamGroups, teamOf, hasTeams } from "@/lib/teams";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
   assignHostedBuzzAnswer,
@@ -940,6 +942,8 @@ return (
                   >
                     <span>
                       {index + 1}. {buzz.player_name}
+                      {teamOf(players, buzz.player_name) &&
+                        ` (${teamOf(players, buzz.player_name)?.name})`}
                     </span>
 
                     <span>
@@ -949,6 +953,14 @@ return (
                 ))}
               </div>
             </div>
+
+            {players.length > 1 && (
+              <TeamSetup
+                roomCode={roomCode}
+                players={players}
+                onSaved={loadRoomData}
+              />
+            )}
 
             <div className="space-y-2">
               <p className="text-xl font-bold">
@@ -1001,6 +1013,20 @@ return (
           <p className="text-2xl font-bold">
             Rangliste
           </p>
+
+          {hasTeams(leaderboard) &&
+            teamGroups(leaderboard)
+              .filter((group) => group.team)
+              .sort((a, b) => b.score - a.score)
+              .map((group) => (
+                <div
+                  key={group.team!.id}
+                  className={`flex justify-between rounded-xl p-3 font-black ${group.team!.solid}`}
+                >
+                  <span>Team {group.team!.name}</span>
+                  <span>{group.score}</span>
+                </div>
+              ))}
 
           {leaderboard.map((player: any, index) => (
             <div

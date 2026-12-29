@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { isBuzzAll } from "@/lib/buzzAll";
+import { hasTeams, teamGroups } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -13,6 +14,7 @@ type HostRoomActionInput = {
   questionId?: unknown;
   command?: unknown;
   show?: unknown;
+  assignments?: unknown;
 };
 
 const allowedGameStates = new Set([
@@ -198,7 +200,10 @@ export async function POST(request: Request) {
       return jsonError(playersError.message, 500);
     }
 
-    const firstPlayer = playersData?.[0];
+    // Mit Gruppen beginnt die erste Gruppe.
+    const firstPlayer = hasTeams(playersData || [])
+      ? teamGroups(playersData || [])[0]?.members[0]
+      : playersData?.[0];
     const { data, error } = await updateRoom(roomCode, {
       game_state: "board",
       turn_player: roomData?.turn_player || firstPlayer?.player_name || "",
@@ -355,6 +360,31 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ data: { room: data }, error: null });
+  }
+
+  if (action === "set-teams") {
+    const assignments = Array.isArray(input.assignments) ? input.assignments : [];
+
+    for (const entry of assignments) {
+      const name = typeof entry?.name === "string" ? entry.name : "";
+      const team = Number(entry?.team);
+
+      if (!name || !Number.isInteger(team) || team < 0 || team > 4) {
+        return jsonError("Ungueltige Gruppe.", 400);
+      }
+
+      const { error } = await supabase
+        .from("players")
+        .update({ team })
+        .eq("room_code", roomCode)
+        .eq("player_name", name);
+
+      if (error) {
+        return jsonError(error.message, 500);
+      }
+    }
+
+    return NextResponse.json({ data: { room: null }, error: null });
   }
 
   if (action === "clear-feedback") {

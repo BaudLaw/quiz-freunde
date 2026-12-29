@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { joinGameRoom, sendGameBuzz } from "@/lib/gameActions";
 import { getGameRoomData } from "@/lib/gameRoom";
 import { isBuzzAll } from "@/lib/buzzAll";
+import { hasTeams, sameTeam, teamGroups, teamOf } from "@/lib/teams";
 import { Suspense } from "react";
 
 const STORAGE_KEY = "baudiful_player";
@@ -191,13 +192,17 @@ setLeaderboard(data.leaderboard || []);
     setHasJoined(true);
   }
 
+  const team = teamOf(players, name);
+  // Mit Gruppen ist die ganze Gruppe des Spielers am Zug.
+  const ownTurn = !!room && sameTeam(players, room.turn_player, name);
+
   async function buzz() {
   if (!room) return;
 
   if (
     room.buzz_locked ||
     room.active_player ||
-    (room.turn_player === name && !buzzAll) ||
+    (ownTurn && !buzzAll) ||
     room.game_state !== "buzzing_open"
   ) {
     return;
@@ -215,13 +220,19 @@ setLeaderboard(data.leaderboard || []);
     !hasBuzzed &&
     !room?.buzz_locked &&
     !room?.active_player &&
-    (room?.turn_player !== name || buzzAll) &&
+    (!ownTurn || buzzAll) &&
     room?.game_state === "buzzing_open";
 
-  const score =
-    players.find((player) => player.player_name === name)?.score ?? 0;
-  const rank =
-    leaderboard.findIndex((player) => player.player_name === name) + 1;
+  const score = players
+    .filter((player) => sameTeam(players, player.player_name, name))
+    .reduce((sum, player) => sum + Number(player.score || 0), 0);
+  const rank = hasTeams(players)
+    ? teamGroups(players)
+        .sort((a, b) => b.score - a.score)
+        .findIndex((group) =>
+          group.members.some((player) => player.player_name === name)
+        ) + 1
+    : leaderboard.findIndex((player) => player.player_name === name) + 1;
 
   function statusText() {
     switch (room?.game_state) {
@@ -239,7 +250,7 @@ setLeaderboard(data.leaderboard || []);
           : `${room.active_player} antwortet`;
       case "buzzing_open":
         if (isBlocked) return "Für diese Frage gesperrt";
-        if (room.turn_player === name && !buzzAll) {
+        if (ownTurn && !buzzAll) {
           return "Jetzt dürfen die anderen";
         }
         return hasBuzzed ? "Gebuzzert! Warte kurz" : "Jetzt buzzern!";
@@ -297,9 +308,18 @@ setLeaderboard(data.leaderboard || []);
         </div>
       ) : (
         <div className="flex h-full w-full max-w-md flex-col gap-3">
-          <div className="quiz-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
-            <p className="min-w-0 truncate text-2xl font-black text-cyan-300">
+          <div
+            className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${
+              team ? team.solid : "quiz-panel"
+            }`}
+          >
+            <p
+              className={`min-w-0 truncate text-2xl font-black ${
+                team ? "" : "text-cyan-300"
+              }`}
+            >
               {name}
+              {team && <span className="block text-sm">Team {team.name}</span>}
             </p>
             <p className="shrink-0 text-2xl font-black">{score} Pkt.</p>
           </div>
