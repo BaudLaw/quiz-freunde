@@ -8,6 +8,7 @@ import {
 } from "react";
 import { selectHostedQuestion } from "@/lib/hostAdmin";
 import { getGameRoomData } from "@/lib/gameRoom";
+import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
 import { isVideoUrl, runMediaCommand } from "@/lib/media";
 import QRCode from "react-qr-code";
@@ -338,6 +339,7 @@ useEffect(() => {
     }
   }, [room]);
 
+  const showOptions = room?.options_question === room?.current_question;
   const mediaActive =
     keepsMedia &&
     ["question", "buzzing_open", "player_answering"].includes(room?.game_state);
@@ -592,6 +594,7 @@ useEffect(() => {
       </div>
     )}
     <p className="text-center text-3xl font-black">{question.question}</p>
+    {showOptions && <AnswerOptions value={question.answer_options} />}
     <MediaQuestion
       key={question.id}
       kind={isVideoQuestion ? "video" : "audio"}
@@ -608,6 +611,7 @@ useEffect(() => {
   <div className="flex flex-1 flex-col justify-center px-10">
     <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-16 py-12 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
       <div>{question.question}</div>
+      {showOptions && <AnswerOptions value={question.answer_options} />}
 
       {question.image_url && (
         <div className="mt-8 flex justify-center">
@@ -633,6 +637,7 @@ useEffect(() => {
 
     <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-14 py-10 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
       <div>{question.question}</div>
+      {showOptions && <AnswerOptions value={question.answer_options} />}
 
       {question.image_url && (
         <div className="mt-8 flex justify-center">
@@ -658,6 +663,7 @@ useEffect(() => {
 
     <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-14 py-10 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
       <div>{question.question}</div>
+      {showOptions && <AnswerOptions value={question.answer_options} />}
 
       {question.image_url && (
         <div className="mt-8 flex justify-center">

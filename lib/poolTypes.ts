@@ -19,6 +19,7 @@ export type PoolQuestion = {
   accepted_answers: string[];
 
   host_notes: string | null;
+  answer_options?: string;
 
   image_url: string | null;
   audio_url: string | null;

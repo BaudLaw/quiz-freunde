@@ -164,6 +164,7 @@ export async function POST(request: Request) {
     solution: poolQuestion.solution,
     accepted_answers: toAnswerText(poolQuestion.accepted_answers),
     host_notes: poolQuestion.host_notes,
+    answer_options: poolQuestion.answer_options || "",
     image_url: poolQuestion.image_url,
     audio_url: poolQuestion.audio_url,
     solution_image_url: poolQuestion.solution_image_url,
