@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import JSZip from "jszip";
 import { mimeType } from "@/lib/poolPackage";
+import { isVideoUrl } from "@/lib/media";
 import AdminLayout from "@/components/AdminLayout";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
@@ -23,6 +24,7 @@ import {
   saveHostQuizEditor,
   startHostedQuiz,
   startHostedTimer,
+  controlHostedMedia,
 } from "@/lib/hostAdmin";
 import { getQuizSetQuestions, getQuizSets } from "@/lib/quizSets";
 
@@ -651,6 +653,15 @@ async function resetGame() {
   alert("Spiel zurückgesetzt");
 }
 
+  // Die Steuerung erscheint nur, wenn gerade etwas abgespielt werden kann.
+  const hasMedia =
+    room?.game_state === "solution"
+      ? !!activeQuestion?.solution_audio_url
+      : ["question", "buzzing_open", "player_answering"].includes(
+          room?.game_state
+        ) &&
+        (!!activeQuestion?.audio_url || isVideoUrl(activeQuestion?.image_url));
+
 return (
   <AdminLayout
     title="Baud_iful Quiz"
@@ -774,6 +785,44 @@ return (
                 </div>
               )}
             </div>
+
+            {hasMedia && (
+              <div className="bg-slate-800 rounded-2xl p-4 space-y-3">
+                <p className="text-xl font-bold">
+                  {room?.game_state === "solution"
+                    ? "Lösungston"
+                    : isVideoUrl(activeQuestion?.image_url)
+                      ? "Video"
+                      : "Audio"}
+                </p>
+                <div className="grid grid-cols-3 gap-4">
+                  {(
+                    [
+                      ["play", "▶ Abspielen"],
+                      ["pause", "⏸ Pause"],
+                      ["restart", "↺ Von vorne"],
+                    ] as const
+                  ).map(([command, label]) => (
+                    <button
+                      key={command}
+                      onClick={async () => {
+                        const { error } = await controlHostedMedia(
+                          roomCode,
+                          command
+                        );
+
+                        if (error) {
+                          alert("Befehl fehlgeschlagen: " + error.message);
+                        }
+                      }}
+                      className="bg-cyan-600 rounded-2xl p-4 text-xl font-black"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-3 gap-4">
               <button
