@@ -82,7 +82,7 @@ export async function POST(request: Request) {
 
   const { data: questionData, error: questionError } = await supabase
     .from("questions")
-    .select("image_url, category")
+    .select("image_url, audio_url, category")
     .eq("room_code", roomCode)
     .eq("question_number", roomData.current_question)
     .maybeSingle();
@@ -139,7 +139,11 @@ export async function POST(request: Request) {
     });
   }
 
-  if (buzzAll || isVideoUrl(questionData?.image_url)) {
+  if (
+    buzzAll ||
+    isVideoUrl(questionData?.image_url) ||
+    questionData?.audio_url
+  ) {
     // Der erste Buzz zaehlt sofort und haelt Video bzw. Ton an. Die Bedingungen sorgen dafuer, dass
     // von gleichzeitigen Buzzes nur einer gewinnt.
     const { data: claimed, error: claimError } = await supabase
