@@ -37,6 +37,7 @@ const [newCategory, setNewCategory] = useState("");
 const [newDifficulty, setNewDifficulty] = useState(1);
 const [newAcceptedAnswers, setNewAcceptedAnswers] = useState("");
 const [newHostNotes, setNewHostNotes] = useState("");
+const [newOptions, setNewOptions] = useState("");
 const [newTags, setNewTags] = useState("");
 const [imageFile, setImageFile] = useState<File | null>(null);
 const [uploadingImage, setUploadingImage] = useState(false);
@@ -60,6 +61,7 @@ const [editQuestion, setEditQuestion] = useState("");
 const [editSolution, setEditSolution] = useState("");
 const [editAcceptedAnswers, setEditAcceptedAnswers] = useState("");
 const [editHostNotes, setEditHostNotes] = useState("");
+const [editOptions, setEditOptions] = useState("");
 const [editTags, setEditTags] = useState("");
 const [generatorCategory, setGeneratorCategory] = useState("");
 const [generatorDifficulty, setGeneratorDifficulty] = useState("");
@@ -704,6 +706,7 @@ function parseBoolean(value: string): boolean {
   setEditSolution(question.solution ?? "");
   setEditAcceptedAnswers(question.accepted_answers.join("|"));
   setEditHostNotes(question.host_notes ?? "");
+  setEditOptions(question.answer_options ?? "");
   setEditTags(question.tags.join("|"));
   }
 
@@ -737,6 +740,7 @@ function parseBoolean(value: string): boolean {
       solution: editSolution.trim() || null,
       accepted_answers: acceptedAnswers,
       host_notes: editHostNotes.trim() || null,
+      answer_options: editOptions.trim(),
       tags,
     });
 
@@ -880,6 +884,7 @@ const acceptedAnswers = newAcceptedAnswers
 
     accepted_answers: acceptedAnswers,
     host_notes: newHostNotes.trim(),
+    answer_options: newOptions.trim(),
 
     image_url: imageUrl,
     audio_url: audioUrl,
@@ -909,6 +914,7 @@ const acceptedAnswers = newAcceptedAnswers
   setNewDifficulty(1);
   setNewAcceptedAnswers("");
   setNewHostNotes("");
+  setNewOptions("");
   setNewTags("");
 }
 
@@ -1368,6 +1374,21 @@ return (
   )}
 </div>
 
+    <input
+      type="text"
+      value={newOptions}
+      onChange={(e) => setNewOptions(e.target.value)}
+      placeholder="Antwortmöglichkeiten mit | trennen (leer = keine)"
+      style={{
+        width: "100%",
+        padding: 10,
+        marginBottom: 12,
+        background: "#111",
+        color: "white",
+        border: "1px solid gray",
+      }}
+    />
+
     <textarea
       placeholder="Moderatornotizen"
       value={newHostNotes}
@@ -1507,6 +1528,21 @@ return (
                 value={editAcceptedAnswers}
                 onChange={(e) => setEditAcceptedAnswers(e.target.value)}
                 placeholder="Alternative Antworten mit | trennen"
+                style={{
+                  width: "100%",
+                  padding: 10,
+                  marginBottom: 12,
+                  background: "#111",
+                  color: "white",
+                  border: "1px solid gray",
+                }}
+              />
+
+              <input
+                type="text"
+                value={editOptions}
+                onChange={(e) => setEditOptions(e.target.value)}
+                placeholder="Antwortmöglichkeiten mit | trennen (leer = keine)"
                 style={{
                   width: "100%",
                   padding: 10,

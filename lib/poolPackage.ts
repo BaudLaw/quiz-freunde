@@ -17,6 +17,7 @@ export type PackageRow = {
   solution: string;
   accepted: string[];
   buzzAll: boolean;
+  options: string;
   media: Partial<Record<MediaField, string>>;
 };
 
@@ -29,6 +30,7 @@ const columns: Record<string, string> = {
   "lösung": "solution",
   "auch richtig": "accepted",
   "alle buzzern": "buzz_all",
+  "antwortmöglichkeiten": "options",
   bild: "image",
   audio: "audio",
   "lösungsbild": "solution_image",
@@ -207,6 +209,7 @@ export function readRows(table: string[][], mediaSizes: Map<string, number>) {
       solution: get("solution"),
       accepted: get("accepted").split("|").map((part) => part.trim()).filter(Boolean),
       buzzAll: isMarked(get("buzz_all")),
+      options: get("options"),
       media: {},
     };
     const problems: string[] = [];

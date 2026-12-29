@@ -43,6 +43,8 @@ function normalizeQuestion(question: Record<string, unknown>, index: number) {
         : [],
     host_notes:
       typeof question.host_notes === "string" ? question.host_notes : "",
+    answer_options:
+      typeof question.answer_options === "string" ? question.answer_options : "",
     is_played: false,
   };
 }

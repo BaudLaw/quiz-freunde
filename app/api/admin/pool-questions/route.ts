@@ -17,6 +17,7 @@ const UPDATABLE_FIELDS = [
   "solution",
   "accepted_answers",
   "host_notes",
+  "answer_options",
   "image_url",
   "audio_url",
   "solution_image_url",
@@ -149,6 +150,8 @@ export async function POST(request: Request) {
       solution: optionalString(input.solution),
       accepted_answers: stringArray(input.accepted_answers),
       host_notes: optionalString(input.host_notes),
+      answer_options:
+        typeof input.answer_options === "string" ? input.answer_options : "",
       image_url: optionalString(input.image_url),
       audio_url: optionalString(input.audio_url),
       solution_image_url: optionalString(input.solution_image_url),

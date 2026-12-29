@@ -12,6 +12,7 @@ type HostRoomActionInput = {
   playerName?: unknown;
   questionId?: unknown;
   command?: unknown;
+  show?: unknown;
 };
 
 const allowedGameStates = new Set([
@@ -265,6 +266,7 @@ export async function POST(request: Request) {
       roomCode,
       {
         current_question: questionData.question_number,
+        options_question: null,
         // "Alle buzzern": kein Spieler vorgegeben, der Buzzer ist sofort offen.
         ...(isBuzzAll(roomData.all_buzz_categories, questionData.category)
           ? { game_state: "buzzing_open", active_player: "", buzz_locked: false, timer_end: 0 }
@@ -324,6 +326,28 @@ export async function POST(request: Request) {
     // Die neue id sagt der Anzeige, dass der Befehl noch auszufuehren ist.
     const { data, error } = await updateRoom(roomCode, {
       media_command: { id: Date.now(), action: command },
+    });
+
+    if (error) {
+      return jsonError(error.message, 500);
+    }
+
+    return NextResponse.json({ data: { room: data }, error: null });
+  }
+
+  if (action === "show-options") {
+    const { data: current, error: currentError } = await supabase
+      .from("rooms")
+      .select("current_question")
+      .eq("code", roomCode)
+      .maybeSingle();
+
+    if (currentError || !current) {
+      return jsonError(currentError?.message || "Raum nicht gefunden.", 500);
+    }
+
+    const { data, error } = await updateRoom(roomCode, {
+      options_question: input.show ? current.current_question : null,
     });
 
     if (error) {

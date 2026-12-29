@@ -5,6 +5,7 @@ import QRCode from "react-qr-code";
 import JSZip from "jszip";
 import { mimeType } from "@/lib/poolPackage";
 import { isVideoUrl } from "@/lib/media";
+import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
@@ -25,6 +26,7 @@ import {
   startHostedQuiz,
   startHostedTimer,
   controlHostedMedia,
+  showHostedOptions,
 } from "@/lib/hostAdmin";
 import { getQuizSetQuestions, getQuizSets } from "@/lib/quizSets";
 
@@ -334,6 +336,8 @@ await loadQuizEditor(editingQuiz.id);
     is_played: false,
 
     buzz_all: row.alle_buzzern || row["Alle buzzern"] || "",
+    answer_options:
+        row.answer_options || row["Antwortmöglichkeiten"] || "",
   })
 );
 
@@ -539,6 +543,8 @@ async function processZipImport() {
       is_played: false,
 
       buzz_all: row.alle_buzzern || row["Alle buzzern"] || "",
+      answer_options:
+        row.answer_options || row["Antwortmöglichkeiten"] || "",
     })
   );
 
@@ -652,6 +658,12 @@ async function resetGame() {
 
   alert("Spiel zurückgesetzt");
 }
+
+  const hasOptions =
+    ["question", "buzzing_open", "player_answering"].includes(
+      room?.game_state
+    ) && splitAnswerOptions(activeQuestion?.answer_options).length > 0;
+  const optionsVisible = room?.options_question === room?.current_question;
 
   // Die Steuerung erscheint nur, wenn gerade etwas abgespielt werden kann.
   const hasMedia =
@@ -773,6 +785,20 @@ return (
                 </div>
               )}
 
+              {splitAnswerOptions(activeQuestion?.answer_options).length > 0 && (
+                <div className="rounded-xl border border-yellow-400/40 bg-slate-900/80 p-3">
+                  <p className="text-sm text-white/50">Antwortmöglichkeiten</p>
+
+                  {splitAnswerOptions(activeQuestion?.answer_options).map(
+                    (option, index) => (
+                      <p key={index} className="text-white">
+                        {String.fromCharCode(65 + index)}: {option}
+                      </p>
+                    )
+                  )}
+                </div>
+              )}
+
               {activeQuestion?.host_notes && (
                 <div className="rounded-xl border border-purple-400/40 bg-slate-900/80 p-3">
                   <p className="text-sm text-white/50">
@@ -785,6 +811,27 @@ return (
                 </div>
               )}
             </div>
+
+            {hasOptions && (
+              <button
+                onClick={async () => {
+                  const { error } = await showHostedOptions(
+                    roomCode,
+                    !optionsVisible
+                  );
+
+                  if (error) {
+                    alert("Befehl fehlgeschlagen: " + error.message);
+                    return;
+                  }
+
+                  await loadRoomData();
+                }}
+                className="w-full bg-yellow-500 text-black rounded-2xl p-4 text-xl font-black"
+              >
+                {optionsVisible ? "Antworten verstecken" : "Antworten zeigen"}
+              </button>
+            )}
 
             {hasMedia && (
               <div className="bg-slate-800 rounded-2xl p-4 space-y-3">
@@ -1145,6 +1192,18 @@ savedQuizSets.map((quiz: any) => (
               }}
               placeholder="Alternative Antworten"
               className="w-full rounded-xl bg-slate-700 p-3 min-h-[80px]"
+            />
+
+            <input
+              type="text"
+              value={question.answer_options || ""}
+              onChange={(e) => {
+                const updated = [...editingQuestions];
+                updated[index].answer_options = e.target.value;
+                setEditingQuestions(updated);
+              }}
+              placeholder="Antwortmöglichkeiten mit | trennen (leer = keine)"
+              className="w-full rounded-xl bg-slate-700 p-3"
             />
 
             <textarea

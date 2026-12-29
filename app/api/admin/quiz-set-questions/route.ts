@@ -22,6 +22,7 @@ const allowedUpdateFields = new Set([
   "solution",
   "accepted_answers",
   "host_notes",
+  "answer_options",
   "image_url",
   "audio_url",
   "solution_image_url",

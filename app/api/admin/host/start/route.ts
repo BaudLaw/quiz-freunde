@@ -230,6 +230,7 @@ export async function POST(request: Request) {
     solution: question.solution,
     accepted_answers: toAnswerText(question.accepted_answers),
     host_notes: question.host_notes || "",
+    answer_options: question.answer_options || "",
     image_url: question.image_url || "",
     audio_url: question.audio_url || "",
     solution_audio_url: question.solution_audio_url || "",

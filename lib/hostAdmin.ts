@@ -10,6 +10,7 @@ type HostRoomActionInput = {
   playerName?: string;
   questionId?: string;
   command?: string;
+  show?: boolean;
 };
 
 type DeleteHostEditorQuestionInput = {
@@ -142,6 +143,10 @@ export async function controlHostedMedia(
     roomCode,
     command,
   });
+}
+
+export async function showHostedOptions(roomCode: string, show: boolean) {
+  return runHostRoomAction({ action: "show-options", roomCode, show });
 }
 
 export async function clearHostedFeedback(roomCode: string) {

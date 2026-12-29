@@ -96,8 +96,14 @@ export default function PoolPackageImport({
         // Ein nachtraeglich geaendertes x wird uebernommen.
         const old = known.get(key);
         const tags = old?.tags || [];
-        if (old && tags.includes(BUZZ_ALL_TAG) !== row.buzzAll) {
+        const optionsChanged =
+          !!row.options && row.options !== (old?.answer_options || "");
+        if (
+          old &&
+          (tags.includes(BUZZ_ALL_TAG) !== row.buzzAll || optionsChanged)
+        ) {
           const { error } = await updatePoolQuestion(old.id, {
+            ...(optionsChanged ? { answer_options: row.options } : {}),
             tags: row.buzzAll
               ? [...tags, BUZZ_ALL_TAG]
               : tags.filter((tag) => tag !== BUZZ_ALL_TAG),
@@ -132,6 +138,7 @@ export default function PoolPackageImport({
           question: row.question,
           solution: row.solution,
           accepted_answers: row.accepted,
+          answer_options: row.options,
           image_url: urls.image || "",
           audio_url: urls.audio || "",
           solution_image_url: urls.solution_image || "",
