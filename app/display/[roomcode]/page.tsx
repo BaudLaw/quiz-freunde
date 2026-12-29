@@ -9,7 +9,6 @@ import {
 import { selectHostedQuestion } from "@/lib/hostAdmin";
 import { getGameRoomData } from "@/lib/gameRoom";
 import MediaQuestion from "@/components/MediaQuestion";
-import { isBuzzAll } from "@/lib/buzzAll";
 import { isVideoUrl } from "@/lib/media";
 import QRCode from "react-qr-code";
 
@@ -36,9 +35,8 @@ export default function DisplayPage({
   useState(0);
   const timerAudioRef = useRef<HTMLAudioElement | null>(null);
   const isVideoQuestion = isVideoUrl(question?.image_url);
-  const buzzAll = isBuzzAll(room?.all_buzz_categories, question?.category);
   // Diese Medien laufen ueber Buzzern und Antworten hinweg weiter.
-  const keepsMedia = isVideoQuestion || (buzzAll && !!question?.audio_url);
+  const keepsMedia = isVideoQuestion || !!question?.audio_url;
   const mediaRunning =
     keepsMedia &&
     (room?.game_state === "question" || room?.game_state === "buzzing_open");
@@ -53,8 +51,6 @@ export default function DisplayPage({
   const questionLoopRef =
   useRef<HTMLAudioElement | null>(null);
   const solutionAudioPlayedRef = useRef("");
-  const questionAudioRef =
-  useRef<HTMLAudioElement | null>(null);
 
 const solutionAudioRef =
   useRef<HTMLAudioElement | null>(null);
@@ -319,18 +315,8 @@ useEffect(() => {
 ]);
 
 useEffect(() => {
-  const questionAudioStates =
-    room?.game_state === "question" ||
-    room?.game_state === "buzzing_open" ||
-    room?.game_state === "player_answering";
-
   const solutionAudioState =
     room?.game_state === "solution";
-
-  if (!questionAudioStates && questionAudioRef.current) {
-    questionAudioRef.current.pause();
-    questionAudioRef.current.currentTime = 0;
-  }
 
   if (!solutionAudioState && solutionAudioRef.current) {
     solutionAudioRef.current.pause();
@@ -597,6 +583,7 @@ useEffect(() => {
       kind={isVideoQuestion ? "video" : "audio"}
       src={isVideoQuestion ? question.image_url : question.audio_url}
       imageSrc={isVideoQuestion ? undefined : question.image_url}
+      onImageClick={() => setZoomedImage(question.image_url)}
       playing={mediaRunning}
     />
   </div>
@@ -617,20 +604,6 @@ useEffect(() => {
             }
             className="cursor-zoom-in max-h-[180px] rounded-3xl border-4 border-slate-700 shadow-2xl"
           />
-        </div>
-      )}
-
-      {question.audio_url && (
-        <div className="mt-8 flex justify-center">
-          <audio
-            key={`${question.id || question.question_number}-${question.audio_url}`}
-            ref={questionAudioRef}
-            controls
-            autoPlay
-            className="w-full max-w-xl"
-          >
-            <source src={question.audio_url} />
-          </audio>
         </div>
       )}
     </div>
@@ -658,20 +631,6 @@ useEffect(() => {
           />
         </div>
       )}
-
-      {question.audio_url && (
-        <div className="mt-8 flex justify-center">
-          <audio
-            key={`${question.id || question.question_number}-${question.audio_url}`}
-            ref={questionAudioRef}
-            controls
-            autoPlay
-            className="w-full max-w-xl"
-          >
-            <source src={question.audio_url} />
-          </audio>
-        </div>
-      )}
     </div>
   </div>
 )}
@@ -695,20 +654,6 @@ useEffect(() => {
             }
             className="cursor-zoom-in max-h-[180px] rounded-3xl border-4 border-slate-700 shadow-2xl"
           />
-        </div>
-      )}
-
-      {question.audio_url && (
-        <div className="mt-8 flex justify-center">
-          <audio
-            key={`${question.id || question.question_number}-${question.audio_url}`}
-            ref={questionAudioRef}
-            controls
-            autoPlay
-            className="w-full max-w-xl"
-          >
-            <source src={question.audio_url} />
-          </audio>
         </div>
       )}
     </div>

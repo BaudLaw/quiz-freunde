@@ -8,11 +8,13 @@ export default function MediaQuestion({
   src,
   kind,
   imageSrc,
+  onImageClick,
   playing,
 }: {
   src: string;
   kind: "video" | "audio";
   imageSrc?: string;
+  onImageClick?: () => void;
   playing: boolean;
 }) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
@@ -53,7 +55,8 @@ export default function MediaQuestion({
             <img
               src={imageSrc}
               alt="Quizbild"
-              className="min-h-0 max-h-full max-w-full rounded-3xl border-4 border-slate-700 object-contain"
+              onClick={onImageClick}
+              className="min-h-0 max-h-full max-w-full cursor-zoom-in rounded-3xl border-4 border-slate-700 object-contain"
             />
           )}
           <audio ref={setRef} src={src} controls preload="auto" className="w-full max-w-xl" />
