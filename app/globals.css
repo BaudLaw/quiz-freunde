@@ -122,3 +122,11 @@ body {
     opacity: 1;
   }
 }
+@keyframes soundwave {
+  from {
+    transform: scaleY(0.15);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

@@ -22,6 +22,7 @@ export default function MediaQuestion({
 }) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [needsClick, setNeedsClick] = useState(false);
+  const [sounding, setSounding] = useState(false);
   // Befehle, die schon vor dieser Frage gesendet wurden, gelten nicht.
   const lastCommandRef = useRef(command?.id);
 
@@ -72,7 +73,17 @@ export default function MediaQuestion({
               className="min-h-0 max-h-full max-w-full cursor-zoom-in rounded-3xl border-4 border-slate-700 object-contain"
             />
           )}
-          <audio ref={setRef} src={src} controls preload="auto" className="w-full max-w-xl" />
+          {!imageSrc && <SoundWave moving={sounding} />}
+          <audio
+            ref={setRef}
+            src={src}
+            controls
+            preload="auto"
+            className="w-full max-w-xl"
+            onPlaying={() => setSounding(true)}
+            onPause={() => setSounding(false)}
+            onEnded={() => setSounding(false)}
+          />
         </>
       )}
 
@@ -88,6 +99,29 @@ export default function MediaQuestion({
           ▶ Abspielen
         </button>
       )}
+    </div>
+  );
+}
+
+// Reine Animation: bewegt sich, solange der Ton laeuft, und bleibt sonst stehen.
+function SoundWave({ moving }: { moving: boolean }) {
+  return (
+    <div
+      aria-hidden
+      data-moving={moving}
+      className="flex h-48 min-h-0 w-full max-w-4xl items-center justify-center gap-2"
+    >
+      {Array.from({ length: 40 }, (_, i) => (
+        <span
+          key={i}
+          className="w-3 rounded-full bg-cyan-400"
+          style={{
+            height: `${30 + ((i * 37) % 70)}%`,
+            animation: `soundwave ${0.6 + ((i * 7) % 9) / 10}s ease-in-out ${-((i * 13) % 17) / 10}s infinite alternate`,
+            animationPlayState: moving ? "running" : "paused",
+          }}
+        />
+      ))}
     </div>
   );
 }
