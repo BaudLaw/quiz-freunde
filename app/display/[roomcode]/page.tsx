@@ -11,6 +11,7 @@ import { getGameRoomData } from "@/lib/gameRoom";
 import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
 import TeamBoards from "@/components/TeamBoards";
+import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams } from "@/lib/teams";
 import { isVideoUrl, runMediaCommand } from "@/lib/media";
 import QRCode from "react-qr-code";
@@ -109,6 +110,7 @@ const solutionAudioRef =
   const audio = new Audio(
     "/sounds/correct.mp3"
   );
+  audio.volume = volumesRef.current.effects / 100;
 
   audio.play().catch(() => {});
 }
@@ -119,6 +121,7 @@ if (roomData.feedback === "wrong") {
   const audio = new Audio(
     "/sounds/wrong.mp3"
   );
+  audio.volume = volumesRef.current.effects / 100;
 
   audio.play().catch(() => {});
 }
@@ -160,6 +163,7 @@ if (
       buzzRoom?.active_player === newestBuzz))
 ) {
   const audio = new Audio("/sounds/buzz.mp3");
+  audio.volume = volumesRef.current.effects / 100;
 
   audio.play().catch(() => {});
 
@@ -175,6 +179,11 @@ lastBuzzCountRef.current = buzzCount;
 
     return () => clearInterval(interval);
   }, [roomCode, mediaRunning]);
+
+  // Lautstaerken vom Admin; der Ref ist fuer neu erzeugte Toene.
+  const volumes = normalizeVolumes(room?.media_command?.volumes);
+  const volumesRef = useRef(volumes);
+  volumesRef.current = volumes;
 
 useEffect(() => {
   const interval = setInterval(() => {
@@ -202,7 +211,7 @@ useEffect(() => {
     if (!timerAudioRef.current) {
       timerAudioRef.current = new Audio("/sounds/timer.mp3");
       timerAudioRef.current.loop = true;
-      timerAudioRef.current.volume = 0.4;
+      timerAudioRef.current.volume = volumesRef.current.tick / 100;
 
       timerAudioRef.current.play();
     }
@@ -287,7 +296,7 @@ useEffect(() => {
       "/sounds/timer_end.mp3"
     );
 
-    audio.volume = 0.8;
+    audio.volume = (0.8 * volumesRef.current.effects) / 100;
     audio.play().catch(() => {});
   }
 }, [timeLeft, room]);
@@ -311,7 +320,8 @@ useEffect(() => {
       question.solution_audio_url
     );
 
-    solutionAudioRef.current.volume = 0.9;
+    solutionAudioRef.current.volume =
+      (0.9 * volumesRef.current.media) / 100;
     solutionAudioRef.current
       .play()
       .catch(() => {});
@@ -334,6 +344,19 @@ useEffect(() => {
     solutionAudioRef.current.currentTime = 0;
   }
 }, [room?.game_state]);
+
+  useEffect(() => {
+    const set = (audio: HTMLAudioElement | null, value: number) => {
+      if (audio) audio.volume = value / 100;
+    };
+
+    set(questionLoopRef.current, volumes.music);
+    set(timerAudioRef.current, volumes.tick);
+    set(boardSelectSound.current, volumes.effects);
+    set(winnerSoundRef.current, 0.8 * volumes.effects);
+    set(applauseSoundRef.current, 0.45 * volumes.effects);
+    set(solutionAudioRef.current, 0.9 * volumes.media);
+  }, [volumes.music, volumes.tick, volumes.effects, volumes.media]);
 
   // Befehle vom Admin fuer den Loesungston.
   const lastCommandRef = useRef<number | undefined>(undefined);
@@ -598,6 +621,7 @@ useEffect(() => {
       onImageClick={() => setZoomedImage(question.image_url)}
       playing={mediaRunning}
       command={room.media_command}
+      volume={volumes.media}
     />
   </div>
 )}
