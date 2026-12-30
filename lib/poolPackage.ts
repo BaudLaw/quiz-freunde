@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { MAX_MEDIA_BYTES, MAX_MEDIA_LABEL } from "@/lib/mediaLimit";
 import { isMarked } from "@/lib/buzzAll";
 
 // Liest eine Fragentabelle (.xlsx oder .csv) und prueft sie gegen die Medien.
@@ -21,7 +22,6 @@ export type PackageRow = {
   media: Partial<Record<MediaField, string>>;
 };
 
-export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 const columns: Record<string, string> = {
   kategorie: "category",
@@ -232,7 +232,7 @@ export function readRows(table: string[][], mediaSizes: Map<string, number>) {
         !mimeType(file).startsWith(wanted) &&
         !(field === "image" && mimeType(file).startsWith("video/"))
       ) problems.push(`"${file}" hat das falsche Dateiformat`);
-      else if (size > MAX_FILE_BYTES) problems.push(`"${file}" ist grösser als 4 MB`);
+      else if (size > MAX_MEDIA_BYTES) problems.push(`"${file}" ist grösser als ${MAX_MEDIA_LABEL}`);
       else row.media[field] = fileKey(file);
     }
 
