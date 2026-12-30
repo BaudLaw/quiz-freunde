@@ -10,7 +10,7 @@ const sliders: Array<[keyof Volumes, string]> = [
   ["media", "MP3 und Videos"],
   ["effects", "Quiz-Sounds (Buzzer, Richtig, Falsch)"],
   ["tick", "Timer-Ticken"],
-  ["music", "Hintergrundmusik"],
+  ["music", "Musik (Lobby, Board, Fragen)"],
 ];
 
 function readStored(): Volumes | null {
