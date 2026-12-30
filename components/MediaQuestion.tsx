@@ -56,22 +56,26 @@ export default function MediaQuestion({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
       {kind === "video" ? (
-        <video
-          ref={setRef}
-          src={src}
-          playsInline
-          preload="auto"
-          className="min-h-0 max-h-full max-w-full rounded-3xl border-4 border-cyan-400/60"
-        />
+        <div className="relative min-h-0 w-full flex-1">
+          <video
+            ref={setRef}
+            src={src}
+            playsInline
+            preload="auto"
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+        </div>
       ) : (
         <>
           {imageSrc && (
-            <img
-              src={imageSrc}
-              alt="Quizbild"
-              onClick={onImageClick}
-              className="min-h-0 max-h-full max-w-full cursor-zoom-in rounded-3xl border-4 border-slate-700 object-contain"
-            />
+            <div className="relative min-h-0 w-full flex-1">
+              <img
+                src={imageSrc}
+                alt="Quizbild"
+                onClick={onImageClick}
+                className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
+              />
+            </div>
           )}
           {!imageSrc && <SoundWave moving={sounding} />}
           <audio

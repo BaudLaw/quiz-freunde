@@ -11,7 +11,7 @@ import { getGameRoomData } from "@/lib/gameRoom";
 import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
 import TeamBoards from "@/components/TeamBoards";
-import { hasTeams, teamOf } from "@/lib/teams";
+import { hasTeams } from "@/lib/teams";
 import { isVideoUrl, runMediaCommand } from "@/lib/media";
 import QRCode from "react-qr-code";
 
@@ -350,7 +350,6 @@ useEffect(() => {
   }, [room]);
 
   const teams = hasTeams(leaderboard);
-  const activeTeam = teamOf(leaderboard, room?.active_player);
   const showOptions = room?.options_question === room?.current_question;
   const mediaActive =
     keepsMedia &&
@@ -442,15 +441,6 @@ useEffect(() => {
             {room.title}
             </h1>
 
-          {room.turn_player &&
-            room.game_state !== "finished" &&
-            room.game_state !== "lobby" && (
-              <p className="text-xl text-white font-bold">
-                Am Zug: {room.turn_player}
-                {teamOf(leaderboard, room.turn_player) &&
-                  ` (Team ${teamOf(leaderboard, room.turn_player)?.name})`}
-              </p>
-          )}
           </div>
 
           {room.game_state !== "board" &&
@@ -598,17 +588,6 @@ useEffect(() => {
 
         {mediaActive && (
   <div className="flex min-h-0 flex-1 flex-col gap-3 px-10">
-    {room.game_state !== "question" && (
-      <div
-        className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-3 text-center text-4xl font-black ${
-          room.active_player
-            ? activeTeam?.solid || "bg-yellow-500 text-black"
-            : "bg-red-600"
-        }`}
-      >
-        {room.active_player || "BUZZER FREI"}
-      </div>
-    )}
     <p className="text-center text-3xl font-black">{question.question}</p>
     {showOptions && <AnswerOptions value={question.answer_options} />}
     <MediaQuestion
@@ -623,127 +602,64 @@ useEffect(() => {
   </div>
 )}
 
-        {room.game_state === "question" && question && !keepsMedia && (
-  <div className="flex flex-1 flex-col justify-center px-10">
-    <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-16 py-12 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
-      <div>{question.question}</div>
-      {showOptions && <AnswerOptions value={question.answer_options} />}
+        {["question", "buzzing_open", "player_answering"].includes(
+          room.game_state
+        ) &&
+          question &&
+          !keepsMedia && (
+            <div
+              className={`flex min-h-0 flex-1 flex-col gap-3 px-10 ${
+                question.image_url ? "" : "justify-center"
+              }`}
+            >
+              <div
+                className={`mx-auto w-full max-w-6xl shrink-0 rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter ${
+                  question.image_url ? "px-8 py-4" : "px-16 py-12"
+                }`}
+              >
+                <div>{question.question}</div>
+                {showOptions && (
+                  <AnswerOptions value={question.answer_options} />
+                )}
+              </div>
 
-      {question.image_url && (
-        <div className="mt-8 flex justify-center">
-          <img
-            src={question.image_url}
-            alt="Quizbild"
-            onClick={() =>
-              setZoomedImage(question.image_url)
-            }
-            className="cursor-zoom-in max-h-[180px] rounded-3xl border-4 border-slate-700 shadow-2xl"
-          />
-        </div>
-      )}
-    </div>
-  </div>
-)}
-
-{room.game_state === "buzzing_open" && question && !keepsMedia && (
-  <div className="flex flex-1 flex-col justify-center gap-8 px-10">
-    <div className="mx-auto w-full max-w-5xl rounded-3xl bg-red-600 px-8 py-5 text-center text-5xl font-black shadow-2xl quiz-panel-enter">
-      BUZZER FREI
-    </div>
-
-    <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-14 py-10 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
-      <div>{question.question}</div>
-      {showOptions && <AnswerOptions value={question.answer_options} />}
-
-      {question.image_url && (
-        <div className="mt-8 flex justify-center">
-          <img
-            src={question.image_url}
-            alt="Quizbild"
-            onClick={() =>
-              setZoomedImage(question.image_url)
-            }
-            className="cursor-zoom-in max-h-[180px] rounded-3xl border-4 border-slate-700 shadow-2xl"
-          />
-        </div>
-      )}
-    </div>
-  </div>
-)}
-
-{room.game_state === "player_answering" && question && !keepsMedia && (
-  <div className="flex flex-1 flex-col justify-center gap-8 px-10">
-    <div
-      className={`mx-auto w-full max-w-5xl rounded-3xl px-8 py-5 text-center text-5xl font-black shadow-2xl quiz-panel-enter ${
-        activeTeam?.solid || "bg-yellow-500 text-black"
-      }`}
-    >
-      {room.active_player}
-    </div>
-
-    <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-14 py-10 text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter">
-      <div>{question.question}</div>
-      {showOptions && <AnswerOptions value={question.answer_options} />}
-
-      {question.image_url && (
-        <div className="mt-8 flex justify-center">
-          <img
-            src={question.image_url}
-            alt="Quizbild"
-            onClick={() =>
-              setZoomedImage(question.image_url)
-            }
-            className="cursor-zoom-in max-h-[180px] rounded-3xl border-4 border-slate-700 shadow-2xl"
-          />
-        </div>
-      )}
-    </div>
-  </div>
-)}
+              {/* Das Bild bekommt den ganzen restlichen Platz. */}
+              {question.image_url && (
+                <div className="relative min-h-0 flex-1">
+                  <img
+                    src={question.image_url}
+                    alt="Quizbild"
+                    onClick={() => setZoomedImage(question.image_url)}
+                    className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
 {room.game_state === "solution" && question && (
-  <div className="flex flex-1 flex-col justify-center gap-4 px-10">
-    {/* Bei Videofragen braucht das Loesungsbild den Platz der Frage. */}
-    {!isVideoQuestion && (
-    <div className="mx-auto flex min-h-[180px] w-full max-w-6xl flex-col justify-center rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-14 py-8 text-center text-5xl font-black leading-tight shadow-2xl quiz-panel-enter">
-      <div>{question.question}</div>
-
-      {question.image_url && !isVideoQuestion && (
-        <div className="mt-6 flex justify-center">
-          <img
-            src={question.image_url}
-            alt="Quizbild"
-            onClick={() =>
-              setZoomedImage(question.image_url)
-            }
-            className="cursor-zoom-in max-h-[80px] rounded-3xl border-4 border-slate-700 shadow-2xl object-contain"
-          />
-        </div>
-      )}
-    </div>
-    )}
-
-    <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-4 rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-12 py-6 text-center shadow-2xl quiz-panel-enter">
-
-      <div className="text-3xl font-black text-green-400">
+  <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-10">
+    <div className="mx-auto w-full max-w-6xl shrink-0 rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-8 py-4 text-center shadow-2xl quiz-panel-enter">
+      <div className="text-2xl font-bold leading-tight">{question.question}</div>
+      <div className="mt-2 text-4xl font-black text-green-400">
         {question.solution}
       </div>
-
-      {question.solution_image_url && (
-        <img
-          src={question.solution_image_url}
-          alt="Lösungsbild"
-          onClick={() =>
-            setZoomedImage(
-              question.solution_image_url
-            )
-          }
-          className={`cursor-zoom-in rounded-2xl border-4 border-slate-700 shadow-2xl object-contain ${
-            isVideoQuestion ? "max-h-[38vh]" : "max-h-[80px]"
-          }`}
-        />
-      )}
     </div>
+
+    {/* Loesungsbild gross, sonst noch einmal das Fragebild. */}
+    {(question.solution_image_url ||
+      (question.image_url && !isVideoQuestion)) && (
+      <div className="relative min-h-0 flex-1">
+        <img
+          src={question.solution_image_url || question.image_url}
+          alt={question.solution_image_url ? "Lösungsbild" : "Quizbild"}
+          onClick={() =>
+            setZoomedImage(question.solution_image_url || question.image_url)
+          }
+          className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
+        />
+      </div>
+    )}
   </div>
 )}
 
@@ -859,10 +775,12 @@ useEffect(() => {
       <div
         key={player.id || index}
         className={`h-20 rounded-xl border px-3 py-2 text-center transition-all ${
-          room?.turn_player ===
-          player.player_name
-            ? "bg-cyan-500 text-black border-cyan-300 quiz-glow"
-            : "bg-slate-900/90 border-cyan-400/20 text-white"
+          // Wer antwortet ist gelb, wer am Zug ist blau.
+          room?.active_player === player.player_name
+            ? "bg-yellow-400 text-black border-white quiz-glow"
+            : room?.turn_player === player.player_name
+              ? "bg-cyan-500 text-black border-cyan-300 quiz-glow"
+              : "bg-slate-900/90 border-cyan-400/20 text-white"
         }`}
       >
         <p className="truncate text-base font-black">
