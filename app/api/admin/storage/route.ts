@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
+import { MAX_MEDIA_BYTES, MAX_MEDIA_LABEL } from "@/lib/mediaLimit";
 import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
@@ -27,28 +28,38 @@ export async function POST(request: Request) {
     );
   }
 
-  const formData = await request.formData().catch(() => null);
+  // Hier kommt nur die Beschreibung an. Die Datei selbst laedt der Browser
+  // direkt zu Supabase, weil Vercel Anfragen ueber 4.5 MB ablehnt.
+  const input = (await request.json().catch(() => null)) as {
+    fileName?: unknown;
+    size?: unknown;
+    type?: unknown;
+  } | null;
 
-  if (!formData) {
-    return NextResponse.json(
-      { data: null, error: { message: "Ungueltige Anfrage." } },
-      { status: 400 }
-    );
-  }
+  const fileName = typeof input?.fileName === "string" ? input.fileName : "";
+  const size = Number(input?.size);
+  const uploadType = typeof input?.type === "string" ? input.type : "";
 
-  const file = formData.get("file");
-  const uploadType = formData.get("type");
-
-  if (!(file instanceof File) || typeof uploadType !== "string") {
+  if (!fileName || !uploadType) {
     return NextResponse.json(
       { data: null, error: { message: "Pflichtfelder fehlen." } },
       { status: 400 }
     );
   }
 
-  if (file.size === 0) {
+  if (!(size > 0)) {
     return NextResponse.json(
       { data: null, error: { message: "Datei ist leer." } },
+      { status: 400 }
+    );
+  }
+
+  if (size > MAX_MEDIA_BYTES) {
+    return NextResponse.json(
+      {
+        data: null,
+        error: { message: `Datei ist grösser als ${MAX_MEDIA_LABEL}.` },
+      },
       { status: 400 }
     );
   }
@@ -63,16 +74,13 @@ export async function POST(request: Request) {
   }
 
   const filePath = `${folder}/${Date.now()}-${randomUUID()}.${getFileExtension(
-    file.name
+    fileName
   )}`;
-  const fileBytes = new Uint8Array(await file.arrayBuffer());
 
-  const { error } = await supabase.storage
+  // Die Freigabe gilt nur fuer genau diesen neuen Pfad.
+  const { data: signed, error } = await supabase.storage
     .from("quiz-media")
-    .upload(filePath, fileBytes, {
-      contentType: file.type || "application/octet-stream",
-      upsert: false,
-    });
+    .createSignedUploadUrl(filePath);
 
   if (error) {
     return NextResponse.json(
@@ -84,7 +92,7 @@ export async function POST(request: Request) {
   const { data } = supabase.storage.from("quiz-media").getPublicUrl(filePath);
 
   return NextResponse.json({
-    data: { publicUrl: data.publicUrl, path: filePath },
+    data: { publicUrl: data.publicUrl, path: filePath, token: signed.token },
     error: null,
   });
 }
