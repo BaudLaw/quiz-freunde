@@ -875,19 +875,27 @@ return (
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <button
                 onClick={markCorrect}
-                className="bg-green-600 rounded-2xl p-6 text-2xl font-black"
+                className="bg-green-600 rounded-2xl px-2 py-6 text-xl font-black"
               >
                 Richtig
               </button>
 
               <button
                 onClick={markWrong}
-                className="bg-red-600 rounded-2xl p-6 text-2xl font-black"
+                className="bg-red-600 rounded-2xl px-2 py-6 text-xl font-black"
               >
                 Falsch
+              </button>
+
+              {/* Wenn niemand die Antwort weiss: aufloesen ohne Punkte. */}
+              <button
+                onClick={showSolution}
+                className="bg-cyan-600 rounded-2xl px-2 py-6 text-xl font-black"
+              >
+                Auflösung
               </button>
 
               <button
@@ -901,7 +909,7 @@ return (
 
                 await loadRoomData();
                 }}
-                className="bg-orange-500 rounded-2xl p-6 text-2xl font-black"
+                className="bg-orange-500 rounded-2xl px-2 py-6 text-xl font-black"
               >
                 30s Timer
               </button>
