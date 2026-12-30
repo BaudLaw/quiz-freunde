@@ -10,6 +10,7 @@ type HostRoomActionInput = {
   playerName?: string;
   questionId?: string;
   command?: string;
+  volumes?: Record<string, number>;
   show?: boolean;
   assignments?: Array<{ name: string; team: number }>;
 };
@@ -155,6 +156,13 @@ export async function setHostedTeams(
   assignments: Array<{ name: string; team: number }>
 ) {
   return runHostRoomAction({ action: "set-teams", roomCode, assignments });
+}
+
+export async function setHostedVolumes(
+  roomCode: string,
+  volumes: Record<string, number>
+) {
+  return runHostRoomAction({ action: "set-volumes", roomCode, volumes });
 }
 
 export async function clearHostedFeedback(roomCode: string) {

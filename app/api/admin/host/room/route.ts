@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { isBuzzAll } from "@/lib/buzzAll";
+import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams, teamGroups } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
 
@@ -13,6 +14,7 @@ type HostRoomActionInput = {
   playerName?: unknown;
   questionId?: unknown;
   command?: unknown;
+  volumes?: unknown;
   show?: unknown;
   assignments?: unknown;
 };
@@ -321,16 +323,38 @@ export async function POST(request: Request) {
     return NextResponse.json({ data: { room: data }, error: null });
   }
 
-  if (action === "media-control") {
+  if (action === "media-control" || action === "set-volumes") {
     const command = input.command;
 
-    if (command !== "play" && command !== "pause" && command !== "restart") {
+    if (
+      action === "media-control" &&
+      command !== "play" &&
+      command !== "pause" &&
+      command !== "restart"
+    ) {
       return jsonError("Unbekannter Medienbefehl.", 400);
     }
 
-    // Die neue id sagt der Anzeige, dass der Befehl noch auszufuehren ist.
+    const { data: current, error: currentError } = await supabase
+      .from("rooms")
+      .select("media_command")
+      .eq("code", roomCode)
+      .maybeSingle();
+
+    if (currentError || !current) {
+      return jsonError(currentError?.message || "Raum nicht gefunden.", 500);
+    }
+
+    // Befehl und Lautstaerke teilen sich das Feld und ueberschreiben sich nicht.
+    // Eine neue id sagt der Anzeige, dass ein Befehl noch auszufuehren ist.
     const { data, error } = await updateRoom(roomCode, {
-      media_command: { id: Date.now(), action: command },
+      media_command:
+        action === "media-control"
+          ? { ...current.media_command, id: Date.now(), action: command }
+          : {
+              ...current.media_command,
+              volumes: normalizeVolumes(input.volumes),
+            },
     });
 
     if (error) {

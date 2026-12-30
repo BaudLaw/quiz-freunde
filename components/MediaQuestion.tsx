@@ -12,6 +12,7 @@ export default function MediaQuestion({
   onImageClick,
   playing,
   command,
+  volume = 100,
 }: {
   src: string;
   kind: "video" | "audio";
@@ -19,12 +20,17 @@ export default function MediaQuestion({
   onImageClick?: () => void;
   playing: boolean;
   command?: MediaCommand | null;
+  volume?: number;
 }) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [needsClick, setNeedsClick] = useState(false);
   const [sounding, setSounding] = useState(false);
   // Befehle, die schon vor dieser Frage gesendet wurden, gelten nicht.
   const lastCommandRef = useRef(command?.id);
+
+  useEffect(() => {
+    if (mediaRef.current) mediaRef.current.volume = volume / 100;
+  }, [volume, src]);
 
   useEffect(() => {
     const media = mediaRef.current;
@@ -43,7 +49,7 @@ export default function MediaQuestion({
 
   useEffect(() => {
     const media = mediaRef.current;
-    if (!media || !command || command.id === lastCommandRef.current) return;
+    if (!media || !command?.id || command.id === lastCommandRef.current) return;
 
     lastCommandRef.current = command.id;
     runMediaCommand(media, command);

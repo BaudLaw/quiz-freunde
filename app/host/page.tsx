@@ -8,6 +8,7 @@ import { isVideoUrl } from "@/lib/media";
 import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
 import TeamSetup from "@/components/TeamSetup";
+import VolumeSettings from "@/components/VolumeSettings";
 import { teamGroups, teamOf, hasTeams } from "@/lib/teams";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
@@ -681,6 +682,10 @@ return (
     title="Baud_iful Quiz"
     subtitle="Board-konforme Quiz-Sets starten und Spielräume erzeugen."
   >
+    <div className="mx-auto mb-4 max-w-7xl">
+      <VolumeSettings roomCode={roomCode} room={room} />
+    </div>
+
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[1.4fr_0.6fr]">
       <div className="space-y-6">
 
