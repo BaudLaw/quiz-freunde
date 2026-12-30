@@ -38,21 +38,24 @@ export default function MediaQuestion({
 
     if (!playing) {
       media.pause();
-    } else if (!media.ended) {
+    } else if (kind === "video" && !media.ended) {
+      // MP3 startet nur der Host, Videos laufen von selbst.
       // Browser blockieren Ton ohne vorherigen Klick auf der Seite.
       media.play().then(
         () => setNeedsClick(false),
         (error) => setNeedsClick(error?.name === "NotAllowedError")
       );
     }
-  }, [playing, src]);
+  }, [playing, src, kind]);
 
   useEffect(() => {
     const media = mediaRef.current;
     if (!media || !command?.id || command.id === lastCommandRef.current) return;
 
     lastCommandRef.current = command.id;
-    runMediaCommand(media, command);
+    runMediaCommand(media, command).catch((error) =>
+      setNeedsClick(error?.name === "NotAllowedError")
+    );
   }, [command]);
 
   const setRef = (element: HTMLMediaElement | null) => {
@@ -97,7 +100,7 @@ export default function MediaQuestion({
         </>
       )}
 
-      {needsClick && playing && (
+      {needsClick && (playing || kind === "audio") && (
         <button
           type="button"
           onClick={() => {
