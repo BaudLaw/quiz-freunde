@@ -149,17 +149,23 @@ console.log("DISPLAY CURRENT QUESTION DATA", questionData);
 
 const buzzCount = buzzData?.length || 0;
 
-if (buzzCount > lastBuzzCountRef.current) {
+// Vorgemerkte Buzzes bleiben still.
+const newestBuzz = (buzzData[buzzData.length - 1] as any)?.player_name;
+const buzzRoom = data.room as any;
+
+if (
+  buzzCount > lastBuzzCountRef.current &&
+  (buzzRoom?.game_state === "buzzing_open" ||
+    (buzzRoom?.game_state === "player_answering" &&
+      buzzRoom?.active_player === newestBuzz))
+) {
   const audio = new Audio("/sounds/buzz.mp3");
 
   audio.play().catch(() => {});
 
-  lastBuzzCountRef.current = buzzCount;
 }
 
-if (buzzCount === 0) {
-  lastBuzzCountRef.current = 0;
-}
+lastBuzzCountRef.current = buzzCount;
 
     }
 

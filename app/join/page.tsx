@@ -44,6 +44,7 @@ function JoinPageContent() {
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [isBlocked, setIsBlocked] = useState(false);
   const [hasBuzzed, setHasBuzzed] = useState(false);
+  const [queuePosition, setQueuePosition] = useState(0);
   const [buzzAll, setBuzzAll] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -148,6 +149,11 @@ setBuzzAll(
 setHasBuzzed(
   (data.buzzes as any[]).some((entry) => entry.player_name === name)
 );
+setQueuePosition(
+  (data.buzzes as any[])
+    .filter((entry) => entry.player_name !== (data.room as any).active_player)
+    .findIndex((entry) => entry.player_name === name) + 1
+);
 setPlayers(data.players || []);
 setLeaderboard(data.leaderboard || []);
   }
@@ -196,32 +202,32 @@ setLeaderboard(data.leaderboard || []);
   // Mit Gruppen ist die ganze Gruppe des Spielers am Zug.
   const ownTurn = !!room && sameTeam(players, room.turn_player, name);
 
-  async function buzz() {
-  if (!room) return;
-
-  if (
-    room.buzz_locked ||
-    room.active_player ||
-    (ownTurn && !buzzAll) ||
-    room.game_state !== "buzzing_open"
-  ) {
-    return;
-  }
-
-  const { error } = await sendGameBuzz(roomCode, name, token);
-
-  if (error) {
-    alert(error.message);
-  }
-}
+  const openNow =
+    room?.game_state === "buzzing_open" &&
+    !room.buzz_locked &&
+    !room.active_player;
+  // Im normalen Modus darf man sich schon anstellen, waehrend jemand antwortet.
+  const canQueue =
+    !buzzAll &&
+    (room?.game_state === "question" ||
+      room?.game_state === "player_answering") &&
+    room.active_player !== name;
 
   const canBuzz =
     !isBlocked &&
     !hasBuzzed &&
-    !room?.buzz_locked &&
-    !room?.active_player &&
     (!ownTurn || buzzAll) &&
-    room?.game_state === "buzzing_open";
+    (openNow || canQueue);
+
+  async function buzz() {
+    if (!canBuzz) return;
+
+    const { error } = await sendGameBuzz(roomCode, name, token);
+
+    if (error) {
+      alert(error.message);
+    }
+  }
 
   const score = players
     .filter((player) => sameTeam(players, player.player_name, name))
@@ -245,6 +251,13 @@ setLeaderboard(data.leaderboard || []);
       case "question":
       case "player_answering":
         if (!room.active_player) return "Frage läuft";
+        if (room.active_player !== name) {
+          if (isBlocked) return "Für diese Frage gesperrt";
+          if (queuePosition) return `Vorgemerkt: Platz ${queuePosition}`;
+          if (canQueue && !ownTurn) {
+            return `${room.active_player} antwortet. Du kannst schon buzzern`;
+          }
+        }
         return room.active_player === name
           ? "Du bist dran!"
           : `${room.active_player} antwortet`;
