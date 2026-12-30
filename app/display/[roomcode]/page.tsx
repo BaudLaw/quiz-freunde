@@ -11,6 +11,7 @@ import { getGameRoomData } from "@/lib/gameRoom";
 import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
 import TeamBoards from "@/components/TeamBoards";
+import { preloadSound, Sound } from "@/lib/sound";
 import { useBackgroundMusic } from "@/components/useBackgroundMusic";
 import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams } from "@/lib/teams";
@@ -39,7 +40,7 @@ export default function DisplayPage({
   useState<string | null>(null);
   const [timeLeft, setTimeLeft] =
   useState(0);
-  const timerAudioRef = useRef<HTMLAudioElement | null>(null);
+  const timerAudioRef = useRef<Sound | null>(null);
   const isVideoQuestion = isVideoUrl(question?.image_url);
   // Diese Medien laufen ueber Buzzern und Antworten hinweg weiter.
   const keepsMedia = isVideoQuestion || !!question?.audio_url;
@@ -51,12 +52,12 @@ export default function DisplayPage({
   const holdUntilRef = useRef(0);
   const clickedHereRef = useRef(false);
   const boardSelectSound =
-  useRef<HTMLAudioElement | null>(null);
+  useRef<Sound | null>(null);
   const winnerSoundRef =
-  useRef<HTMLAudioElement | null>(null);
+  useRef<Sound | null>(null);
 
   const applauseSoundRef =
-  useRef<HTMLAudioElement | null>(null);
+  useRef<Sound | null>(null);
   const timerEndPlayedRef = useRef(false);
   const solutionAudioPlayedRef = useRef("");
 
@@ -148,9 +149,7 @@ const solutionAudioRef =
   if (roomData.feedback === "correct") {
   setFlash("green");
 
-  const audio = new Audio(
-    "/sounds/correct.mp3"
-  );
+  const audio = new Sound("/sounds/correct.mp3");
   audio.volume = volumesRef.current.effects / 100;
 
   audio.play().catch(() => {});
@@ -159,9 +158,7 @@ const solutionAudioRef =
 if (roomData.feedback === "wrong") {
   setFlash("red");
 
-  const audio = new Audio(
-    "/sounds/wrong.mp3"
-  );
+  const audio = new Sound("/sounds/wrong.mp3");
   audio.volume = volumesRef.current.effects / 100;
 
   audio.play().catch(() => {});
@@ -203,7 +200,7 @@ if (
     (buzzRoom?.game_state === "player_answering" &&
       buzzRoom?.active_player === newestBuzz))
 ) {
-  const audio = new Audio("/sounds/buzz.mp3");
+  const audio = new Sound("/sounds/buzz.mp3");
   audio.volume = volumesRef.current.effects / 100;
 
   audio.play().catch(() => {});
@@ -250,7 +247,7 @@ useEffect(() => {
 useEffect(() => {
   if (timeLeft > 0) {
     if (!timerAudioRef.current) {
-      timerAudioRef.current = new Audio("/sounds/timer.mp3");
+      timerAudioRef.current = new Sound("/sounds/timer.mp3");
       timerAudioRef.current.loop = true;
       timerAudioRef.current.volume = volumesRef.current.tick / 100;
 
@@ -266,14 +263,19 @@ useEffect(() => {
 }, [timeLeft]);
 
 useEffect(() => {
+  // Alle Effekte vorab laden, damit sie ohne Verzoegerung starten.
+  for (const name of ["buzz", "correct", "wrong", "timer", "timer_end"]) {
+    preloadSound(`/sounds/${name}.mp3`);
+  }
+
   boardSelectSound.current =
-    new Audio("/sounds/board_select.mp3");
+    new Sound("/sounds/board_select.mp3");
 
   winnerSoundRef.current =
-    new Audio("/sounds/winner_fanfare.mp3");
+    new Sound("/sounds/winner_fanfare.mp3");
 
   applauseSoundRef.current =
-    new Audio("/sounds/applause.mp3");
+    new Sound("/sounds/applause.mp3");
 
   winnerSoundRef.current.volume = 0.8;
   applauseSoundRef.current.volume = 0.45;
@@ -300,14 +302,26 @@ useEffect(() => {
   ) {
     timerEndPlayedRef.current = true;
 
-    const audio = new Audio(
-      "/sounds/timer_end.mp3"
-    );
+    const audio = new Sound("/sounds/timer_end.mp3");
 
     audio.volume = (0.8 * volumesRef.current.effects) / 100;
     audio.play().catch(() => {});
   }
 }, [timeLeft, room]);
+
+// Das Loesungs-MP3 schon waehrend der Frage laden.
+const preloadedSolutionRef = useRef<{
+  url: string;
+  audio: HTMLAudioElement;
+} | null>(null);
+useEffect(() => {
+  const url = question?.solution_audio_url;
+  if (!url) return;
+
+  const audio = new Audio(url);
+  audio.preload = "auto";
+  preloadedSolutionRef.current = { url, audio };
+}, [question?.solution_audio_url]);
 
 useEffect(() => {
   if (
@@ -324,9 +338,11 @@ useEffect(() => {
       solutionAudioRef.current.currentTime = 0;
     }
 
-    solutionAudioRef.current = new Audio(
-      question.solution_audio_url
-    );
+    const preloaded = preloadedSolutionRef.current;
+    solutionAudioRef.current =
+      preloaded?.url === question.solution_audio_url
+        ? preloaded!.audio
+        : new Audio(question.solution_audio_url!);
 
     solutionAudioRef.current.volume =
       (0.9 * volumesRef.current.media) / 100;
@@ -354,7 +370,7 @@ useEffect(() => {
 }, [room?.game_state]);
 
   useEffect(() => {
-    const set = (audio: HTMLAudioElement | null, value: number) => {
+    const set = (audio: { volume: number } | null, value: number) => {
       if (audio) audio.volume = value / 100;
     };
 
