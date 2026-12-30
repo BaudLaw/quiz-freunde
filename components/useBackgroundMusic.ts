@@ -121,8 +121,8 @@ export function useBackgroundMusic(
           audio.play().then(
             () => setBlocked(false),
             (error) => {
-              if (error?.name !== "NotAllowedError") return;
               retryAt = performance.now() + 1000;
+              if (error?.name !== "NotAllowedError") return;
               setBlocked(true);
             }
           );
