@@ -5,6 +5,7 @@ import QRCode from "react-qr-code";
 import JSZip from "jszip";
 import { mimeType } from "@/lib/poolPackage";
 import { isVideoUrl } from "@/lib/media";
+import HostBoard from "@/components/HostBoard";
 import { loadHostRoomCode, saveHostRoomCode } from "@/lib/hostRoom";
 import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
@@ -164,6 +165,8 @@ export default function HostPage() {
   const [activeQuestion, setActiveQuestion] =
     useState<any>(null);
 
+  const [boardQuestions, setBoardQuestions] = useState<any[]>([]);
+
   const [buzzes, setBuzzes] =
   useState<any[]>([]);
 
@@ -281,6 +284,7 @@ await loadQuizEditor(editingQuiz.id);
     setLeaderboard(data.players || []);
     setActiveQuestion(data.activeQuestion);
     setBuzzes(data.buzzes || []);
+    setBoardQuestions(data.allQuestions || []);
   }
 
   async function importCsvQuiz() {
@@ -706,7 +710,7 @@ return (
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => setGameState("lobby")}
-                className={`rounded-xl p-3 ${
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
                   room?.game_state === "lobby"
                     ? "bg-white text-black font-bold"
                     : "bg-slate-800"
@@ -726,7 +730,7 @@ return (
 
                   await loadRoomData();
                 }}
-                className={`rounded-xl p-3 ${
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
                   room?.game_state === "board"
                     ? "bg-white text-black font-bold"
                     : "bg-slate-800"
@@ -737,7 +741,7 @@ return (
 
               <button
                 onClick={showSolution}
-                className={`rounded-xl p-3 ${
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
                   room?.game_state === "solution"
                     ? "bg-white text-black font-bold"
                     : "bg-slate-800"
@@ -748,7 +752,7 @@ return (
 
               <button
                 onClick={() => setGameState("finished")}
-                className={`rounded-xl p-3 ${
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
                   room?.game_state === "finished"
                     ? "bg-cyan-500 text-black font-bold"
                     : "bg-slate-800"
@@ -759,13 +763,21 @@ return (
 
               <button
               onClick={resetGame}
-              className="w-full bg-red-700 rounded-2xl p-4 text-xl font-black"
+              className="col-span-4 bg-red-700 rounded-2xl p-4 text-xl font-black"
             >
               Spiel zurücksetzen
             </button>
             </div>
 
             
+
+            {room?.game_state === "board" && (
+              <HostBoard
+                roomCode={roomCode}
+                questions={boardQuestions}
+                onSelected={loadRoomData}
+              />
+            )}
 
             <div className="bg-slate-800 rounded-2xl p-4 space-y-2">
               <p className="text-sm text-slate-400">

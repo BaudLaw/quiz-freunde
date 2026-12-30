@@ -46,6 +46,10 @@ export default function DisplayPage({
   const mediaRunning =
     keepsMedia &&
     (room?.game_state === "question" || room?.game_state === "buzzing_open");
+  // Fuer die Animation, wenn der Host die Frage auf seiner Seite waehlt.
+  const shownStateRef = useRef("");
+  const holdUntilRef = useRef(0);
+  const clickedHereRef = useRef(false);
   const boardSelectSound =
   useRef<HTMLAudioElement | null>(null);
   const winnerSoundRef =
@@ -81,6 +85,44 @@ const solutionAudioRef =
       }
 
       const roomData = data.room as any;
+
+      // Wahl vom Host: erst die Karte zoomen, dann die Frage zeigen.
+      if (Date.now() < holdUntilRef.current) return;
+
+      const opensQuestion =
+        shownStateRef.current === "board" &&
+        ["question", "buzzing_open"].includes(roomData.game_state);
+
+      if (opensQuestion && !holdUntilRef.current && !clickedHereRef.current) {
+        const card = document.querySelector(
+          `[data-question-number="${roomData.current_question}"]`
+        );
+        const selected = data.question as any;
+
+        if (card && selected) {
+          holdUntilRef.current = Date.now() + 1150;
+
+          if (boardSelectSound.current) {
+            boardSelectSound.current.currentTime = 0;
+            boardSelectSound.current.play().catch(() => {});
+          }
+
+          setZoomCard({
+            category: selected.category,
+            points: selected.points,
+            rect: card.getBoundingClientRect(),
+          });
+          setTimeout(loadData, 1200);
+          return;
+        }
+      }
+
+      if (holdUntilRef.current) {
+        holdUntilRef.current = 0;
+        setTimeout(() => setZoomCard(null), 1000);
+      }
+      shownStateRef.current = roomData.game_state;
+      if (roomData.game_state !== "board") clickedHereRef.current = false;
 
       if (
         roomData.game_state === "finished" &&
@@ -546,8 +588,10 @@ useEffect(() => {
           {categoryQuestions.map((q: any) => (
             <button
               key={q.id}
+              data-question-number={q.question_number}
               onClick={async (event) => {
               if (q.is_played) return;
+              clickedHereRef.current = true;
 
             const rect = event.currentTarget.getBoundingClientRect();
 
