@@ -11,6 +11,7 @@ import { getGameRoomData } from "@/lib/gameRoom";
 import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
 import TeamBoards from "@/components/TeamBoards";
+import { useBackgroundMusic } from "@/components/useBackgroundMusic";
 import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams } from "@/lib/teams";
 import { isVideoUrl, runMediaCommand } from "@/lib/media";
@@ -53,8 +54,6 @@ export default function DisplayPage({
   const applauseSoundRef =
   useRef<HTMLAudioElement | null>(null);
   const timerEndPlayedRef = useRef(false);
-  const questionLoopRef =
-  useRef<HTMLAudioElement | null>(null);
   const solutionAudioPlayedRef = useRef("");
 
 const solutionAudioRef =
@@ -234,42 +233,9 @@ useEffect(() => {
   applauseSoundRef.current =
     new Audio("/sounds/applause.mp3");
 
-  questionLoopRef.current =
-    new Audio("/sounds/question_loop.mp3");
-
   winnerSoundRef.current.volume = 0.8;
   applauseSoundRef.current.volume = 0.45;
-
-  questionLoopRef.current.loop = true;
-  questionLoopRef.current.volume = 0.25;
 }, []);
-
-useEffect(() => {
-  const hasAudioQuestion =
-    !!question?.audio_url || isVideoUrl(question?.image_url);
-
-  const shouldPlay =
-    !hasAudioQuestion &&
-    (
-      room?.game_state === "question" ||
-      room?.game_state === "buzzing_open" ||
-      room?.game_state === "player_answering"
-    );
-  if (shouldPlay) {
-    questionLoopRef.current
-      ?.play()
-      .catch(() => {});
-  } else {
-    if (questionLoopRef.current) {
-      questionLoopRef.current.pause();
-      questionLoopRef.current.currentTime = 0;
-    }
-  }
-}, [
-  room?.game_state,
-  question?.audio_url,
-  question?.image_url,
-]);
 
 useEffect(() => {
   if (!room?.timer_end) {
@@ -350,13 +316,18 @@ useEffect(() => {
       if (audio) audio.volume = value / 100;
     };
 
-    set(questionLoopRef.current, volumes.music);
     set(timerAudioRef.current, volumes.tick);
     set(boardSelectSound.current, volumes.effects);
     set(winnerSoundRef.current, 0.8 * volumes.effects);
     set(applauseSoundRef.current, 0.45 * volumes.effects);
     set(solutionAudioRef.current, 0.9 * volumes.media);
   }, [volumes.music, volumes.tick, volumes.effects, volumes.media]);
+
+  const musicBlocked = useBackgroundMusic(
+    room?.game_state,
+    volumes.music,
+    solutionAudioRef
+  );
 
   // Befehle vom Admin fuer den Loesungston.
   const lastCommandRef = useRef<number | undefined>(undefined);
@@ -396,6 +367,14 @@ useEffect(() => {
 
   return (
     <main className="h-screen overflow-hidden bg-[#020617] text-white p-4">
+      {musicBlocked && (
+        <button
+          type="button"
+          className="fixed bottom-4 left-1/2 z-[1000] -translate-x-1/2 rounded-full bg-cyan-500 px-8 py-4 text-2xl font-black text-black shadow-2xl"
+        >
+          🔊 Ton einschalten
+        </button>
+      )}
       {room?.game_state === "lobby" && (
         <div className="pointer-events-none fixed right-8 top-18 z-50 flex h-32 w-32 items-center justify-center">
           <img
