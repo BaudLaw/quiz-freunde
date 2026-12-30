@@ -71,26 +71,36 @@ export default function VolumeSettings({
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex">
       <button
         type="button"
         aria-label="Lautstärke einstellen"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="rounded-xl bg-slate-800 px-4 py-2 text-2xl"
+        className="min-h-[38px] rounded-full border border-slate-400/35 bg-slate-900/70 px-3 text-lg leading-none"
       >
         ⚙️
       </button>
 
       {open && (
-        <div className="w-full max-w-md space-y-3 rounded-2xl bg-slate-800 p-4">
-          <p className="text-xl font-bold">Lautstärke auf der Anzeige</p>
+        <div className="fixed right-4 top-24 z-50 max-h-[calc(100vh-7rem)] w-[min(28rem,calc(100vw-2rem))] space-y-3 overflow-y-auto rounded-2xl border border-slate-600 bg-slate-800 p-4 text-left shadow-2xl">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xl font-bold">Lautstärke auf der Anzeige</p>
+            <button
+              type="button"
+              aria-label="Schliessen"
+              onClick={() => setOpen(false)}
+              className="rounded-lg bg-slate-900 px-3 py-1 font-bold"
+            >
+              ✕
+            </button>
+          </div>
 
           {sliders.map(([key, label]) => (
             <label key={key} className="block">
               <span className="flex justify-between gap-3">
                 <span>{label}</span>
-                <span className="font-bold">{volumes[key]} %</span>
+                <span className="shrink-0 whitespace-nowrap font-bold">{volumes[key]} %</span>
               </span>
               <input
                 type="range"
