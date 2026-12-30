@@ -10,6 +10,11 @@ const FILES: Record<Track, string> = {
   question: "/sounds/question_music.mp3",
 };
 
+const STEP_MS = 50;
+const FADE_MS = 1200;
+// Vor einem MP3 oder Video wird die Musik schneller leiser.
+const DUCK_MS = 500;
+
 function trackFor(state: string | undefined): Track | null {
   if (state === "lobby") return "lobby";
   if (state === "board") return "board";
@@ -42,15 +47,17 @@ function isSounding(media: HTMLMediaElement) {
 export function useBackgroundMusic(
   state: string | undefined,
   volume: number,
-  solutionAudioRef: RefObject<HTMLAudioElement | null>
+  solutionAudioRef: RefObject<HTMLAudioElement | null>,
+  // Fragen mit eigenem MP3 laufen ganz ohne Hintergrundmusik.
+  hasQuestionAudio: boolean
 ) {
   const tracks = useRef<Record<Track, HTMLAudioElement> | null>(null);
-  const current = useRef({ state, volume });
+  const current = useRef({ state, volume, hasQuestionAudio });
   const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
-    current.current = { state, volume };
-  }, [state, volume]);
+    current.current = { state, volume, hasQuestionAudio };
+  }, [state, volume, hasQuestionAudio]);
 
   useEffect(() => {
     const create = (track: Track) => {
@@ -65,15 +72,32 @@ export function useBackgroundMusic(
     };
     tracks.current = created;
     let previous: Track | null = null;
+    // Ein-/Ausblendstand je Lied, 0 bis 1.
+    const gain: Record<Track, number> = { lobby: 0, board: 0, question: 0 };
+    let last = performance.now();
+    // Nach einer Blockade durch den Browser nicht in jedem Takt neu versuchen.
+    let retryAt = 0;
 
     function update() {
-      const wanted = trackFor(current.current.state);
+      let wanted = trackFor(current.current.state);
+      if (wanted === "question" && current.current.hasQuestionAudio) {
+        wanted = null;
+      }
 
       // Lobby- und Fragenmusik beginnen jedes Mal von vorne.
-      if (previous !== wanted && previous && previous !== "board") {
-        created[previous].currentTime = 0;
+      if (
+        wanted &&
+        wanted !== previous &&
+        wanted !== "board" &&
+        created[wanted].paused
+      ) {
+        created[wanted].currentTime = 0;
       }
       previous = wanted;
+
+      const now = performance.now();
+      const elapsed = now - last;
+      last = now;
 
       const otherSound =
         Array.from(
@@ -81,29 +105,41 @@ export function useBackgroundMusic(
         ).some(isSounding) ||
         (!!solutionAudioRef.current && isSounding(solutionAudioRef.current));
 
-      for (const [name, audio] of Object.entries(created)) {
-        audio.volume = current.current.volume / 100;
+      for (const name of Object.keys(created) as Track[]) {
+        const audio = created[name];
+        const on = name === wanted && !otherSound;
+        const step = elapsed / (otherSound ? DUCK_MS : FADE_MS);
 
-        if (name !== wanted || otherSound) {
-          if (!audio.paused) audio.pause();
-        } else if (audio.paused) {
+        if (on && !audio.paused) gain[name] = Math.min(1, gain[name] + step);
+        if (!on) gain[name] = Math.max(0, gain[name] - step);
+        audio.volume = (gain[name] * current.current.volume) / 100;
+
+        if (!on) {
+          if (gain[name] === 0 && !audio.paused) audio.pause();
+        } else if (audio.paused && now >= retryAt) {
           // Browser erlauben Ton erst nach einem Klick auf der Seite.
           audio.play().then(
             () => setBlocked(false),
             (error) => {
-              if (error?.name === "NotAllowedError") setBlocked(true);
+              if (error?.name !== "NotAllowedError") return;
+              retryAt = performance.now() + 1000;
+              setBlocked(true);
             }
           );
         }
       }
     }
 
-    const interval = setInterval(update, 250);
-    window.addEventListener("pointerdown", update);
+    const interval = setInterval(update, STEP_MS);
+    const retry = () => {
+      retryAt = 0;
+      update();
+    };
+    window.addEventListener("pointerdown", retry);
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener("pointerdown", update);
+      window.removeEventListener("pointerdown", retry);
       Object.values(created).forEach((audio) => audio.pause());
     };
   }, [solutionAudioRef]);

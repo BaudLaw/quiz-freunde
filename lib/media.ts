@@ -14,9 +14,9 @@ export function runMediaCommand(
 ) {
   if (command.action === "pause") {
     media.pause();
-    return;
+    return Promise.resolve();
   }
 
   if (command.action === "restart") media.currentTime = 0;
-  media.play().catch(() => {});
+  return media.play();
 }

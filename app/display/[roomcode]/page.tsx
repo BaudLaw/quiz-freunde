@@ -326,7 +326,8 @@ useEffect(() => {
   const musicBlocked = useBackgroundMusic(
     room?.game_state,
     volumes.music,
-    solutionAudioRef
+    solutionAudioRef,
+    !!question?.audio_url
   );
 
   // Befehle vom Admin fuer den Loesungston.
@@ -339,7 +340,7 @@ useEffect(() => {
     if (id === lastCommandRef.current) return;
     lastCommandRef.current = id;
     if (!first && command && room.game_state === "solution" && solutionAudioRef.current) {
-      runMediaCommand(solutionAudioRef.current, command);
+      runMediaCommand(solutionAudioRef.current, command).catch(() => {});
     }
   }, [room]);
 
@@ -386,7 +387,7 @@ useEffect(() => {
       )}
 
       {room?.game_state === "board" && (
-        <div className="pointer-events-none fixed right-8 top-3 z-50 flex h-20 w-20 items-center justify-center">
+        <div className="pointer-events-none fixed right-2 top-2 z-50 flex h-20 w-20 items-center justify-center">
           <img
             src="/logo.png"
             alt="Logo"
@@ -421,7 +422,12 @@ useEffect(() => {
   </div>
 )}
       <div className="max-w-7xl mx-auto h-full flex flex-col gap-4">
-          <div className="grid grid-cols-3 items-center gap-4">
+          {/* Auf dem Board bleibt oben Platz fuer das Logo in der Ecke. */}
+          <div
+            className={`grid grid-cols-3 items-center gap-4 ${
+              room.game_state === "board" ? "min-h-16" : ""
+            }`}
+          >
         {room.game_state !== "board" &&
         room.game_state !== "lobby" &&
         room.game_state !== "finished" ? (
