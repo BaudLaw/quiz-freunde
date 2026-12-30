@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { isBuzzAll } from "@/lib/buzzAll";
-import { isVideoUrl } from "@/lib/media";
 import { sameTeam } from "@/lib/teams";
 import { isValidPlayerToken } from "@/lib/playerToken";
 import { supabase } from "@/lib/supabaseServer";
@@ -70,20 +69,9 @@ export async function POST(request: Request) {
     return jsonError("Raum nicht gefunden.", 404);
   }
 
-  if (
-    roomData.buzz_locked ||
-    roomData.active_player ||
-    roomData.game_state !== "buzzing_open"
-  ) {
-    return NextResponse.json({
-      data: { accepted: false },
-      error: null,
-    });
-  }
-
   const { data: questionData, error: questionError } = await supabase
     .from("questions")
-    .select("image_url, audio_url, category")
+    .select("category")
     .eq("room_code", roomCode)
     .eq("question_number", roomData.current_question)
     .maybeSingle();
@@ -96,6 +84,22 @@ export async function POST(request: Request) {
     roomData.all_buzz_categories,
     questionData?.category
   );
+
+  // Offen: der erste Buzz bekommt sofort das Antwortrecht.
+  const openNow =
+    roomData.game_state === "buzzing_open" &&
+    !roomData.buzz_locked &&
+    !roomData.active_player;
+  // Im normalen Modus darf man sich schon anstellen, waehrend jemand antwortet.
+  const canQueue =
+    !buzzAll &&
+    (roomData.game_state === "question" ||
+      roomData.game_state === "player_answering") &&
+    roomData.active_player !== playerName;
+
+  if (!openNow && !canQueue) {
+    return NextResponse.json({ data: { accepted: false }, error: null });
+  }
 
   const { data: roomPlayers, error: roomPlayersError } = await supabase
     .from("players")
@@ -172,13 +176,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ data: { accepted: false }, error: null });
   }
 
-  if (
-    buzzAll ||
-    isVideoUrl(questionData?.image_url) ||
-    questionData?.audio_url
-  ) {
-    // Der erste Buzz zaehlt sofort und haelt Video bzw. Ton an. Die Bedingungen sorgen dafuer, dass
-    // von gleichzeitigen Buzzes nur einer gewinnt.
+  if (openNow) {
+    // Die Bedingungen sorgen dafuer, dass von gleichzeitigen Buzzes nur einer
+    // gewinnt. Das haelt auch Video bzw. Ton an.
     const { data: claimed, error: claimError } = await supabase
       .from("rooms")
       .update({
@@ -197,7 +197,8 @@ export async function POST(request: Request) {
       return jsonError(claimError.message, 500);
     }
 
-    if (!claimed) {
+    // Zu spaet: Bei "Alle buzzern" verfaellt der Buzz, sonst wird angestellt.
+    if (!claimed && buzzAll) {
       return NextResponse.json({ data: { accepted: false }, error: null });
     }
   }

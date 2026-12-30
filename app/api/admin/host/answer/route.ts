@@ -188,10 +188,11 @@ export async function POST(request: Request) {
       return jsonError(questionError.message, 500);
     }
 
-    // Bei Video und "Alle buzzern" zaehlt nur, wer gebuzzert hat.
+    // Bei offenem Buzzer, Video und "Alle buzzern" zaehlt nur, wer gebuzzert hat.
     if (
       !roomData?.active_player &&
-      (isVideoUrl(questionData?.image_url) ||
+      (roomData?.game_state === "buzzing_open" ||
+        isVideoUrl(questionData?.image_url) ||
         isBuzzAll(roomData?.all_buzz_categories, questionData?.category))
     ) {
       return jsonError("Noch hat niemand gebuzzert.", 400);
@@ -372,10 +373,28 @@ export async function POST(request: Request) {
       }
     }
 
+    // Der schnellste Angestellte ist als Naechster dran.
+    const { data: queue, error: queueError } = await supabase
+      .from("buzzes")
+      .select("player_name")
+      .eq("room_code", roomCode)
+      .eq("question_number", roomData.current_question)
+      .eq("is_blocked", false)
+      .order("created_at", { ascending: true });
+
+    if (queueError) {
+      return jsonError(queueError.message, 500);
+    }
+
+    const nextInLine = queue?.[0]?.player_name || "";
+
     const { data, error } = await supabase
       .from("rooms")
       .update({
-        buzz_locked: false,
+        ...(nextInLine
+          ? { game_state: "player_answering", active_player: nextInLine }
+          : {}),
+        buzz_locked: Boolean(nextInLine),
         feedback: "wrong",
       })
       .eq("code", roomCode)
