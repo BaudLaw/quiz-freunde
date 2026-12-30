@@ -5,6 +5,7 @@ import QRCode from "react-qr-code";
 import JSZip from "jszip";
 import { mimeType } from "@/lib/poolPackage";
 import { isVideoUrl } from "@/lib/media";
+import { loadHostRoomCode, saveHostRoomCode } from "@/lib/hostRoom";
 import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
 import TeamSetup from "@/components/TeamSetup";
@@ -189,6 +190,11 @@ export default function HostPage() {
   }, []);
 
   useEffect(() => {
+    const saved = loadHostRoomCode();
+    if (saved) queueMicrotask(() => setRoomCode(saved));
+  }, []);
+
+  useEffect(() => {
     if (!roomCode) return;
 
     loadRoomData();
@@ -261,7 +267,14 @@ await loadQuizEditor(editingQuiz.id);
       return;
     }
 
-    if (!data?.room) return;
+    if (!data?.room) {
+      // Den gemerkten Raum gibt es nicht mehr.
+      if (data && loadHostRoomCode() === roomCode) {
+        saveHostRoomCode("");
+        setRoomCode("");
+      }
+      return;
+    }
 
     setRoom(data.room);
     setPlayers(data.players || []);
@@ -381,6 +394,7 @@ await loadQuizEditor(editingQuiz.id);
       return;
     }
 
+    saveHostRoomCode(data.roomCode);
     setRoomCode(data.roomCode);
     setRoom(data.room as any);
 
@@ -651,6 +665,7 @@ async function resetGame() {
     return;
   }
 
+  saveHostRoomCode("");
   setRoomCode("");
   setRoom(null);
   setPlayers([]);
