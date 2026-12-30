@@ -54,6 +54,7 @@ export async function getHostedRoomData(roomCode: string) {
         room: unknown;
         players: unknown[];
         activeQuestion: unknown;
+        allQuestions: unknown[];
         buzzes: unknown[];
       }>
     | null;

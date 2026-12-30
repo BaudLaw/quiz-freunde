@@ -79,6 +79,7 @@ export async function GET(request: Request) {
         room: null,
         players: [],
         activeQuestion: null,
+        allQuestions: [],
         buzzes: [],
       },
       error: null,
@@ -106,6 +107,16 @@ export async function GET(request: Request) {
     return jsonError(questionError.message, 500);
   }
 
+  // Fuer die Quizwand beim Host.
+  const { data: boardData, error: boardError } = await supabase
+    .from("questions")
+    .select("id, category, points, is_played")
+    .eq("room_code", roomCode);
+
+  if (boardError) {
+    return jsonError(boardError.message, 500);
+  }
+
   const { data: buzzData, error: buzzError } = await supabase
     .from("buzzes")
     .select("*")
@@ -123,6 +134,7 @@ export async function GET(request: Request) {
       room: roomData,
       players: playerData || [],
       activeQuestion: questionData || null,
+      allQuestions: boardData || [],
       buzzes: buzzData || [],
     },
     error: null,
