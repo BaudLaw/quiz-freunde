@@ -8,12 +8,14 @@ type AdminLayoutProps = {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  headerAction?: ReactNode;
 };
 
 export default function AdminLayout({
   title,
   subtitle,
   children,
+  headerAction,
 }: AdminLayoutProps) {
   return (
     <main
@@ -102,6 +104,7 @@ export default function AdminLayout({
                 justifyContent: "flex-end",
               }}
             >
+              {headerAction}
               <Link href="/admin" style={navLinkStyle}>
                 Admin
               </Link>
