@@ -97,7 +97,10 @@ export async function POST(request: Request) {
       roomData.game_state === "player_answering") &&
     roomData.active_player !== playerName;
 
-  if (!openNow && !canQueue) {
+  // Waehrend die Jackpot-Karte gezeigt wird, ist die Frage noch nicht zu sehen.
+  const revealing = Number(roomData.media_command?.revealUntil) > Date.now();
+
+  if (revealing || (!openNow && !canQueue)) {
     return NextResponse.json({ data: { accepted: false }, error: null });
   }
 

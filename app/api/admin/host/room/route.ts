@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { isBuzzAll } from "@/lib/buzzAll";
+import { JACKPOT_REVEAL_MS } from "@/lib/jackpot";
 import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams, teamGroups } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
@@ -254,7 +255,7 @@ export async function POST(request: Request) {
 
     const { data: questionData, error: questionError } = await supabase
       .from("questions")
-      .select("id, question_number, is_played, category")
+      .select("id, question_number, is_played, category, is_jackpot")
       .eq("id", questionId)
       .eq("room_code", roomCode)
       .maybeSingle();
@@ -286,6 +287,15 @@ export async function POST(request: Request) {
       {
         current_question: questionData.question_number,
         options_question: null,
+        // Solange die goldene Karte zu sehen ist, kann niemand buzzern.
+        ...(questionData.is_jackpot
+          ? {
+              media_command: {
+                ...roomData.media_command,
+                revealUntil: Date.now() + JACKPOT_REVEAL_MS + 1000,
+              },
+            }
+          : {}),
         // "Alle buzzern": kein Spieler vorgegeben, der Buzzer ist sofort offen.
         ...(isBuzzAll(roomData.all_buzz_categories, questionData.category)
           ? { game_state: "buzzing_open", active_player: "", buzz_locked: false, timer_end: 0 }

@@ -12,6 +12,7 @@ import AnswerOptions from "@/components/AnswerOptions";
 import MediaQuestion from "@/components/MediaQuestion";
 import TeamBoards from "@/components/TeamBoards";
 import { preloadSound, Sound } from "@/lib/sound";
+import { JACKPOT_REVEAL_MS, questionValue } from "@/lib/jackpot";
 import { useBackgroundMusic } from "@/components/useBackgroundMusic";
 import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams } from "@/lib/teams";
@@ -47,10 +48,10 @@ export default function DisplayPage({
   const mediaRunning =
     keepsMedia &&
     (room?.game_state === "question" || room?.game_state === "buzzing_open");
-  // Fuer die Animation, wenn der Host die Frage auf seiner Seite waehlt.
+  // Fuer die Animation beim Waehlen einer Frage (hier oder beim Host).
   const shownStateRef = useRef("");
   const holdUntilRef = useRef(0);
-  const clickedHereRef = useRef(false);
+  const loadDataRef = useRef<() => void>(() => {});
   const boardSelectSound =
   useRef<Sound | null>(null);
   const winnerSoundRef =
@@ -87,21 +88,23 @@ const solutionAudioRef =
 
       const roomData = data.room as any;
 
-      // Wahl vom Host: erst die Karte zoomen, dann die Frage zeigen.
+      // Neue Frage: erst die Karte zoomen, dann die Frage zeigen.
       if (Date.now() < holdUntilRef.current) return;
 
       const opensQuestion =
         shownStateRef.current === "board" &&
         ["question", "buzzing_open"].includes(roomData.game_state);
 
-      if (opensQuestion && !holdUntilRef.current && !clickedHereRef.current) {
+      if (opensQuestion && !holdUntilRef.current) {
         const card = document.querySelector(
           `[data-question-number="${roomData.current_question}"]`
         );
         const selected = data.question as any;
 
         if (card && selected) {
-          holdUntilRef.current = Date.now() + 1150;
+          const jackpot = Boolean(selected.is_jackpot);
+          const holdMs = jackpot ? JACKPOT_REVEAL_MS : 1150;
+          holdUntilRef.current = Date.now() + holdMs;
 
           if (boardSelectSound.current) {
             boardSelectSound.current.currentTime = 0;
@@ -110,20 +113,22 @@ const solutionAudioRef =
 
           setZoomCard({
             category: selected.category,
-            points: selected.points,
+            points: questionValue(selected),
+            jackpot,
             rect: card.getBoundingClientRect(),
           });
-          setTimeout(loadData, 1200);
+          setTimeout(loadData, holdMs + 50);
           return;
         }
       }
 
       if (holdUntilRef.current) {
         holdUntilRef.current = 0;
-        setTimeout(() => setZoomCard(null), 1000);
+        // Die goldene Karte stand schon lange genug.
+        const linger = (data.question as any)?.is_jackpot ? 0 : 1000;
+        setTimeout(() => setZoomCard(null), linger);
       }
       shownStateRef.current = roomData.game_state;
-      if (roomData.game_state !== "board") clickedHereRef.current = false;
 
       if (
         roomData.game_state === "finished" &&
@@ -211,6 +216,7 @@ lastBuzzCountRef.current = buzzCount;
 
     }
 
+    loadDataRef.current = loadData;
     loadData();
 
     const interval = setInterval(loadData, mediaRunning ? 300 : 1000);
@@ -460,7 +466,9 @@ useEffect(() => {
 )}
       {zoomCard && (
   <div
-    className="quiz-card-zoom fixed z-40 flex items-center justify-center bg-cyan-500 quiz-glow text-black shadow-2xl"
+    className={`quiz-card-zoom fixed z-40 flex items-center justify-center text-black shadow-2xl ${
+      zoomCard.jackpot ? "jackpot-card" : "bg-cyan-500 quiz-glow"
+    }`}
     style={{
       left: zoomCard.rect.left,
       top: zoomCard.rect.top,
@@ -472,6 +480,12 @@ useEffect(() => {
       <p className="text-5xl">
         {zoomCard.category}
       </p>
+
+      {zoomCard.jackpot && (
+        <p className="my-4 text-6xl uppercase tracking-widest">
+          Jackpotfeld
+        </p>
+      )}
 
       <p className="text-8xl">
         {zoomCard.points}
@@ -518,7 +532,7 @@ useEffect(() => {
               </p>
 
               <p className="text-3xl font-black text-white">
-                {question?.points || "-"}
+                {(question && questionValue(question)) || "-"}
               </p>
             </div>
           ) : (
@@ -607,35 +621,16 @@ useEffect(() => {
               data-question-number={q.question_number}
               onClick={async (event) => {
               if (q.is_played) return;
-              clickedHereRef.current = true;
 
-            const rect = event.currentTarget.getBoundingClientRect();
+            const { error } = await selectHostedQuestion(roomCode, q.id);
 
-            if (boardSelectSound.current) {
-              boardSelectSound.current.currentTime = 0;
-              boardSelectSound.current.play().catch(() => {});
-            } 
+            if (error) {
+              alert(error.message);
+              return;
+            }
 
-            setZoomCard({
-              category: q.category,
-              points: q.points,
-              rect,
-          });
-
-              setTimeout(async () => {
-              const { error } = await selectHostedQuestion(roomCode, q.id);
-
-              if (error) {
-                alert(error.message);
-                setZoomCard(null);
-                return;
-              }
-
-              setTimeout(() => {
-                setZoomCard(null);
-              },1000);
-
-              }, 1150);
+            // Zoom und Ton laufen wie bei der Wahl auf der Host-Seite.
+            loadDataRef.current();
           }}
 
             className={`min-h-0 rounded-xl p-1 text-center text-3xl font-black cursor-pointer transition flex items-center justify-center ${

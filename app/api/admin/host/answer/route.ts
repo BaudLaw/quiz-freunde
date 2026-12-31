@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { isVideoUrl } from "@/lib/media";
+import { questionValue } from "@/lib/jackpot";
 import { isBuzzAll } from "@/lib/buzzAll";
 import { hasTeams, nextTeamTurn, sameTeam } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
@@ -219,7 +220,7 @@ export async function POST(request: Request) {
       const { error: scoreError } = await supabase
         .from("players")
         .update({
-          score: Number(playerData.score) + Number(questionData.points || 0),
+          score: Number(playerData.score) + questionValue(questionData),
         })
         .eq("id", playerData.id);
 
