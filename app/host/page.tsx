@@ -6,6 +6,7 @@ import JSZip from "jszip";
 import { mimeType } from "@/lib/poolPackage";
 import { isVideoUrl } from "@/lib/media";
 import HostBoard from "@/components/HostBoard";
+import { questionValue } from "@/lib/jackpot";
 import NextRound from "@/components/NextRound";
 import { loadHostRoomCode, saveHostRoomCode } from "@/lib/hostRoom";
 import { splitAnswerOptions } from "@/lib/answerOptions";
@@ -809,6 +810,11 @@ return (
 
               <p className="text-sm text-slate-400">
                 {activeQuestion?.category} | {activeQuestion?.points} Punkte
+                {activeQuestion?.is_jackpot && room?.game_state !== "board" && (
+                  <span className="ml-2 rounded bg-amber-400 px-2 py-1 font-black text-black">
+                    Jackpot: {questionValue(activeQuestion)}
+                  </span>
+                )}
               </p>
 
               {activeQuestion?.solution && (

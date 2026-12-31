@@ -4,6 +4,14 @@ import { supabase } from "@/lib/supabaseServer";
 
 export const runtime = "nodejs";
 
+function withoutJackpot<T extends { is_jackpot?: boolean }>(question: T | null) {
+  if (!question) return null;
+
+  const rest = { ...question };
+  delete rest.is_jackpot;
+  return rest;
+}
+
 function jsonError(message: string, status: number) {
   return NextResponse.json(
     { data: null, error: { message } },
@@ -109,8 +117,11 @@ export async function GET(request: Request) {
       room: roomData,
       players: playerData || [],
       leaderboard: playerData || [],
-      question: questionData || null,
-      allQuestions: allQuestionsQuery.data || [],
+      // Jackpotfelder bleiben geheim, bis das Feld gewaehlt ist.
+      question: ["board", "lobby"].includes(roomData.game_state)
+        ? withoutJackpot(questionData)
+        : questionData || null,
+      allQuestions: (allQuestionsQuery.data || []).map(withoutJackpot),
       buzzes: buzzData || [],
       isBlocked: (blockedBuzzQuery.data || []).some((entry) =>
         sameTeam(playerData || [], entry.player_name, playerName)
