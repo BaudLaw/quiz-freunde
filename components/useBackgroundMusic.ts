@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-type Track = "lobby" | "board" | "question";
+type Track = "intro" | "lobby" | "board" | "question";
 
 const FILES: Record<Track, string> = {
+  intro: "/sounds/intro_music.mp3",
   lobby: "/sounds/lobby_loop.mp3",
   board: "/sounds/board_loop.mp3",
   question: "/sounds/question_music.mp3",
@@ -62,10 +63,12 @@ export function useBackgroundMusic(
   useEffect(() => {
     const create = (track: Track) => {
       const audio = new Audio(FILES[track]);
-      audio.loop = true;
+      // Das Intro laeuft nur einmal, danach uebernimmt die Lobbymusik.
+      audio.loop = track !== "intro";
       return audio;
     };
     const created = {
+      intro: create("intro"),
       lobby: create("lobby"),
       board: create("board"),
       question: create("question"),
@@ -73,13 +76,24 @@ export function useBackgroundMusic(
     tracks.current = created;
     let previous: Track | null = null;
     // Ein-/Ausblendstand je Lied, 0 bis 1.
-    const gain: Record<Track, number> = { lobby: 0, board: 0, question: 0 };
+    const gain: Record<Track, number> = { intro: 0, lobby: 0, board: 0, question: 0 };
     let last = performance.now();
     // Nach einer Blockade durch den Browser nicht in jedem Takt neu versuchen.
     let retryAt = 0;
 
+    let introDone = false;
+
     function update() {
       let wanted = trackFor(current.current.state);
+      // Das Intro gibt es nur vor dem Spiel, nicht bei der Rueckkehr zur Lobby.
+      if (
+        created.intro.ended ||
+        created.intro.error ||
+        (wanted && wanted !== "lobby")
+      ) {
+        introDone = true;
+      }
+      if (wanted === "lobby" && !introDone) wanted = "intro";
       if (wanted === "question" && current.current.hasQuestionAudio) {
         wanted = null;
       }
@@ -110,7 +124,9 @@ export function useBackgroundMusic(
         const on = name === wanted && !otherSound;
         const step = elapsed / (otherSound ? DUCK_MS : FADE_MS);
 
-        if (on && !audio.paused) gain[name] = Math.min(1, gain[name] + step);
+        // Das Intro beginnt sofort in voller Lautstaerke.
+        if (on && name === "intro") gain[name] = 1;
+        else if (on && !audio.paused) gain[name] = Math.min(1, gain[name] + step);
         if (!on) gain[name] = Math.max(0, gain[name] - step);
         audio.volume = (gain[name] * current.current.volume) / 100;
 
