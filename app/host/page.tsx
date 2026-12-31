@@ -6,6 +6,7 @@ import JSZip from "jszip";
 import { mimeType } from "@/lib/poolPackage";
 import { isVideoUrl } from "@/lib/media";
 import HostBoard from "@/components/HostBoard";
+import NextRound from "@/components/NextRound";
 import { loadHostRoomCode, saveHostRoomCode } from "@/lib/hostRoom";
 import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
@@ -407,6 +408,16 @@ await loadQuizEditor(editingQuiz.id);
     );
   }
 
+  async function startNextRound(quizSetId: string) {
+    const { error } = await startHostedQuiz(quizSetId, roomCode);
+
+    if (error) {
+      alert("Neue Runde konnte nicht gestartet werden: " + error.message);
+    }
+
+    await loadRoomData();
+  }
+
   async function setGameState(state: string) {
   const { error } = await setHostedGameState(roomCode, state);
 
@@ -770,6 +781,14 @@ return (
             </div>
 
             
+
+            {room?.game_state === "finished" && (
+              <NextRound
+                quizSets={savedQuizSets}
+                playedTitle={room.title}
+                onStart={startNextRound}
+              />
+            )}
 
             {room?.game_state === "board" && (
               <HostBoard

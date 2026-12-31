@@ -187,13 +187,13 @@ export async function startHostedTimer(roomCode: string) {
   });
 }
 
-export async function startHostedQuiz(quizSetId: string) {
+export async function startHostedQuiz(quizSetId: string, roomCode?: string) {
   const response = await fetch("/api/admin/host/start", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ quizSetId }),
+    body: JSON.stringify({ quizSetId, roomCode }),
   });
 
   const result = (await response.json().catch(() => null)) as
