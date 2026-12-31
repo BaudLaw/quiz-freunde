@@ -3,11 +3,14 @@ import { toAnswerText } from "@/lib/answers";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { BUZZ_ALL_TAG } from "@/lib/buzzAll";
 import { supabase } from "@/lib/supabaseServer";
+import { hasTeams, teamGroups } from "@/lib/teams";
 
 export const runtime = "nodejs";
 
 type StartRoomInput = {
   quizSetId?: unknown;
+  // Gesetzt: naechste Runde im selben Raum mit denselben Spielern.
+  roomCode?: unknown;
 };
 
 type QuizSetValidationQuestion = {
@@ -84,6 +87,53 @@ function validateQuizSetForBoard(questions: QuizSetValidationQuestion[]) {
   };
 }
 
+// Raumcode, Spieler und Gruppen bleiben; Fragen, Buzzes und Punkte beginnen neu.
+async function restartRoom(code: string, values: Record<string, unknown>) {
+  const { data: room, error: loadError } = await supabase
+    .from("rooms")
+    .select("code")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (loadError) return { error: loadError };
+  if (!room) return { error: { message: "Raum wurde nicht gefunden." } };
+
+  // Waehrend des Wechsels zeigt die Anzeige die Lobby.
+  const { error: roomError } = await supabase
+    .from("rooms")
+    .update({ ...values, timer_end: 0, options_question: null })
+    .eq("code", code);
+
+  if (roomError) return { error: roomError };
+
+  for (const table of ["buzzes", "questions"]) {
+    const { error } = await supabase.from(table).delete().eq("room_code", code);
+    if (error) return { error };
+  }
+
+  return supabase.from("players").update({ score: 0 }).eq("room_code", code);
+}
+
+async function openBoard(code: string) {
+  const { data: players, error } = await supabase
+    .from("players")
+    .select("*")
+    .eq("room_code", code)
+    .order("created_at", { ascending: true });
+
+  if (error) return { error };
+
+  // Wie beim Oeffnen der Quizwand: Gruppe 1 bzw. der erste Spieler beginnt.
+  const first = hasTeams(players || [])
+    ? teamGroups(players || [])[0]?.members[0]
+    : players?.[0];
+
+  return supabase
+    .from("rooms")
+    .update({ game_state: "board", turn_player: first?.player_name || "" })
+    .eq("code", code);
+}
+
 export async function POST(request: Request) {
   if (!(await isAdminRequest())) {
     return NextResponse.json(
@@ -112,6 +162,9 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+
+  const existingCode =
+    typeof input.roomCode === "string" ? input.roomCode.trim() : "";
 
   const { data: quizSet } = await supabase
     .from("quiz_sets")
@@ -196,21 +249,23 @@ export async function POST(request: Request) {
     ])
   );
 
-  const newRoomCode = generateCode();
+  const newRoomCode = existingCode || generateCode();
+  const roomValues = {
+    title: quizSet?.title || "Baud_iful Quizz",
+    current_question: 1,
+    game_state: "lobby",
+    turn_player: "",
+    active_player: "",
+    buzz_locked: false,
+    feedback: "",
+    all_buzz_categories: buzzAllCategories,
+  };
 
-  const { error: roomError } = await supabase.from("rooms").insert([
-    {
-      code: newRoomCode,
-      title: quizSet?.title || "Baud_iful Quizz",
-      current_question: 1,
-      game_state: "lobby",
-      turn_player: "",
-      active_player: "",
-      buzz_locked: false,
-      feedback: "",
-      all_buzz_categories: buzzAllCategories,
-    },
-  ]);
+  const { error: roomError } = existingCode
+    ? await restartRoom(existingCode, roomValues)
+    : await supabase
+        .from("rooms")
+        .insert([{ code: newRoomCode, ...roomValues }]);
 
   if (roomError) {
     return NextResponse.json(
@@ -247,6 +302,18 @@ export async function POST(request: Request) {
       { data: null, error: { message: questionError.message } },
       { status: 500 }
     );
+  }
+
+  if (existingCode) {
+    // Erst jetzt, mit den neuen Fragen im Raum, geht es auf die Quizwand.
+    const { error } = await openBoard(existingCode);
+
+    if (error) {
+      return NextResponse.json(
+        { data: null, error: { message: error.message } },
+        { status: 500 }
+      );
+    }
   }
 
   const { data: newRoomData, error: newRoomError } = await supabase
