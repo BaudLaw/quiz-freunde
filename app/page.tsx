@@ -1,44 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+// Nach einem Wechsel innerhalb der Seite nicht erneut das Startbild zeigen.
+let openedBefore = false;
+
+const ease = "duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+
 export default function Home() {
+  const [open, setOpen] = useState(openedBefore);
+
+  function reveal() {
+    openedBefore = true;
+    setOpen(true);
+  }
+
   return (
-    <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-8">
-      <div className="max-w-xl w-full text-center space-y-6">
-        <h1 className="text-5xl font-bold">Mein Quiz</h1>
+    <main
+      className={`relative min-h-dvh bg-[#020617] text-white ${
+        open ? "" : "h-dvh overflow-hidden"
+      }`}
+    >
+      {/* Das Startbild ist reines Schwarz und blendet dann aus. */}
+      <div
+        aria-hidden
+        className={`pointer-events-none fixed inset-0 bg-black transition-opacity ${ease} ${
+          open ? "opacity-0" : "opacity-100"
+        }`}
+      />
 
-        <p className="text-slate-300">
-          Spiele gegen deine Freunde.
-        </p>
+      {/* Dasselbe Logo wandert von der Mitte an seinen Platz oben. */}
+      <img
+        src="/logo.png"
+        alt="Baudiful Quizzez"
+        className={`pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 transition-all ${ease} ${
+          open
+            ? "top-6 w-32 translate-y-0"
+            : "top-1/2 w-[min(70vw,60vh,28rem)] -translate-y-1/2"
+        }`}
+      />
 
-        <div className="grid gap-4">
-                    <a
-  href="/host"
-  className="bg-white text-black rounded-xl px-6 py-4 font-semibold block"
->
-  Quiz erstellen
-</a>
-<a
-  href="/join"
-  className="border border-white rounded-xl px-6 py-4 font-semibold block"
->
-  Quiz beitreten
-</a>
+      {!open && (
+        <button
+          type="button"
+          onClick={reveal}
+          autoFocus
+          className="absolute inset-0 z-30 flex cursor-pointer items-end justify-center pb-10 outline-none"
+        >
+          <span className="animate-pulse text-sm font-bold uppercase tracking-[0.35em] text-white/60">
+            Klicken zum Starten
+          </span>
+        </button>
+      )}
 
-<a
-  href="/admin"
-  style={{
-    display: "inline-block",
-    marginBottom: 24,
-    padding: "10px 14px",
-    background: "#003366",
-    color: "white",
-    border: "1px solid #0066aa",
-    textDecoration: "none",
-    fontWeight: "bold",
-  }}
->
-  Admin-Dashboard
-</a>
-
+      <div
+        inert={!open}
+        className={`relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-8 px-6 pb-10 pt-44 transition-all delay-300 ${ease} ${
+          open ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+        }`}
+      >
+        <div className="text-center">
+          <h1 className="text-4xl font-black sm:text-5xl">Baudiful Quizzez</h1>
+          <p className="mt-2 text-slate-400">Wähle deinen Spielmodus</p>
         </div>
+
+        <div className="grid w-full gap-6 sm:grid-cols-2">
+          <section className="quiz-panel quiz-glow flex flex-col gap-5 rounded-3xl border-2 border-cyan-400/60 p-6 text-center">
+            <div>
+              <h2 className="text-3xl font-black text-cyan-300">Jeopardy</h2>
+              <p className="mt-2 text-slate-300">
+                Kategorien wählen, buzzern, Punkte sammeln.
+              </p>
+            </div>
+
+            <div className="mt-auto grid gap-3">
+              <Link
+                href="/host"
+                className="quiz-button rounded-xl bg-cyan-500 px-6 py-4 font-black text-black"
+              >
+                Spiel hosten
+              </Link>
+              <Link
+                href="/join"
+                className="rounded-xl border border-cyan-400/60 px-6 py-4 font-bold hover:bg-cyan-400/10"
+              >
+                Beitreten
+              </Link>
+            </div>
+          </section>
+
+          <section className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-slate-700 p-6 text-center text-slate-500">
+            <h2 className="text-2xl font-black">Neuer Spielmodus</h2>
+            <p>Kommt bald</p>
+          </section>
+        </div>
+
+        <Link
+          href="/admin"
+          className="text-sm font-bold text-slate-400 underline-offset-4 hover:text-white hover:underline"
+        >
+          Admin-Dashboard
+        </Link>
       </div>
     </main>
   );
