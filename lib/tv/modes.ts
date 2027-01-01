@@ -57,4 +57,12 @@ export const MODES: {
   },
 ];
 
-export const TILE_COUNT = 6;
+// Alle sechs Kacheln in Anzeige-Reihenfolge; ohne "mode" noch nicht spielbar.
+export const TILES: { id: string; name: string; glow: string }[] = [
+  { id: "jeopardy", name: "Jeopardy", glow: "#22b7ff" },
+  { id: "higher-lower", name: "Higher or Lower", glow: "#2fe27a" },
+  { id: "bluff", name: "Bluff Quiz", glow: "#b060ff" },
+  { id: "quiz-casino", name: "Quiz Casino", glow: "#ffc928" },
+  { id: "impostor", name: "Impostor", glow: "#ff3b3b" },
+  { id: "guess-the-price", name: "Guess the Price", glow: "#ff8a1f" },
+];

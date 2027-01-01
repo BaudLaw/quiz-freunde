@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminAuthGate from "@/components/AdminAuthGate";
-import AdminLogoutButton from "@/components/AdminLogoutButton";
 import Backdrop from "@/components/tv/Backdrop";
 import ModeGrid from "@/components/tv/ModeGrid";
 import Settings from "@/components/tv/Settings";
@@ -42,12 +41,14 @@ export default function Home() {
         }`}
       />
 
-      {/* Das Logo waechst beim Oeffnen in den Hintergrund. */}
+      {/* Das Logo wandert von der Mitte in die Ecke oben links. */}
       <img
         src="/logo.png"
         alt="Baudiful Quizzez"
-        className={`pointer-events-none absolute left-1/2 top-1/2 z-20 h-[min(60vh,28rem)] w-auto max-w-[80vw] -translate-x-1/2 -translate-y-1/2 object-contain transition-all ${ease} ${
-          open ? "scale-[2] opacity-0" : "scale-100 opacity-100"
+        className={`pointer-events-none absolute z-20 w-auto object-contain transition-all ${ease} ${
+          open
+            ? "left-[2vw] top-[1.5vh] h-[11vh] max-w-[30vw] translate-x-0 translate-y-0"
+            : "left-1/2 top-1/2 h-[min(60vh,28rem)] max-w-[80vw] -translate-x-1/2 -translate-y-1/2"
         }`}
       />
 
@@ -71,7 +72,7 @@ export default function Home() {
           <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [&>div:only-child]:!my-auto [&>div:only-child]:w-[min(92%,520px)]">
             <AdminAuthGate>
               <TvSync mode="" code="" />
-              <div className="flex shrink-0 items-center justify-end gap-2 p-3">
+              <div className="flex h-[14vh] shrink-0 items-center justify-end gap-3 px-[2vw]">
                 <button
                   type="button"
                   onClick={openTv}
@@ -79,10 +80,9 @@ export default function Home() {
                 >
                   Display öffnen
                 </button>
-                <Settings />
-                <AdminLogoutButton />
+                <Settings square />
               </div>
-              <div className="flex min-h-0 flex-1 items-center justify-center landscape:pt-[6vh]">
+              <div className="flex min-h-0 flex-1 items-center justify-center">
                 <ModeGrid onSelect={(mode) => router.push(mode.host)} />
               </div>
             </AdminAuthGate>

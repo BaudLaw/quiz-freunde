@@ -200,40 +200,54 @@ body {
   transition: none !important;
 }
 
-/* Startseite und Fernseher: Logo als Hintergrund. */
+/* Startseite und Fernseher: Hintergrund und Kacheln. */
 .backdrop {
-  --glow: var(--color-cyan-400, #22d3ee);
+  --glow: var(--color-cyan-400, #22b7ff);
   background: radial-gradient(
     ellipse at 50% 45%,
-    color-mix(in srgb, var(--glow) 16%, #04101f) 0%,
-    #04101f 45%,
-    #01040b 100%
+    #0b1a3a 0%,
+    #050c20 55%,
+    #02050f 100%
   );
 }
 
-.backdrop-logo {
+.backdrop-arc {
   position: absolute;
-  inset: 1% 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--glow) 85%, #0b2a4a),
-    color-mix(in srgb, var(--glow) 35%, #0b2a4a)
-  );
-  opacity: 0.42;
-  mask: url(/logo-bg.png) center / contain no-repeat;
-}
-
-.backdrop-ring {
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  top: 3%;
-  bottom: -12%;
+  width: 150vw;
+  height: 150vh;
   border-radius: 50%;
-  border: 0.45vh solid transparent;
+  border: 0.4vh solid transparent;
+  filter: drop-shadow(0 0 1vh var(--glow)) drop-shadow(0 0 3.5vh var(--glow));
+}
+
+.backdrop-arc-top {
+  left: -5vw;
+  top: 1vh;
   border-top-color: var(--glow);
-  border-left-color: color-mix(in srgb, var(--glow) 55%, transparent);
-  border-right-color: color-mix(in srgb, var(--glow) 55%, transparent);
-  filter: drop-shadow(0 0 1.2vh var(--glow)) drop-shadow(0 0 4vh var(--glow));
-  transform: rotate(-5deg);
+  transform: translate(-24vw, -4vh) rotate(-22deg);
+}
+
+.backdrop-arc-bottom {
+  right: -5vw;
+  bottom: 1vh;
+  border-bottom-color: var(--glow);
+  transform: translate(22vw, 3vh) rotate(-22deg);
+}
+
+.mode-tile {
+  display: block;
+  border-radius: 7.3% / 9.6%;
+  filter: drop-shadow(0 0 1.4vh color-mix(in srgb, var(--tile-glow) 55%, transparent));
+}
+
+.mode-tile-active {
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.mode-tile-active:hover,
+.mode-tile-active:focus-visible {
+  transform: scale(1.035);
+  filter: drop-shadow(0 0 3vh var(--tile-glow));
+  outline: none;
 }
