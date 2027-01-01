@@ -307,10 +307,3 @@ body {
   background: var(--tile-glow);
   box-shadow: 0 0 3cqw var(--tile-glow);
 }
-
-/* Weiche Seitenraender des grossen Bilds auf breiten Fernsehern. */
-@media (min-aspect-ratio: 4/3) {
-  .tv-feather {
-    mask: linear-gradient(90deg, transparent calc(50% - 50vh), #000 calc(50% - 38vh), #000 calc(50% + 38vh), transparent calc(50% + 50vh));
-  }
-}

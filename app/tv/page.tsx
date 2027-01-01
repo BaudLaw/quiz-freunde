@@ -11,7 +11,7 @@ import { TvVolumes } from "@/components/tv/volume";
 import { useWakeLock } from "@/components/useWakeLock";
 import { api } from "@/lib/client/api";
 import type { TvResponse } from "@/lib/tv/client";
-import { MODES } from "@/lib/tv/modes";
+import { MODES, TILES } from "@/lib/tv/modes";
 import { effectiveVolumes, type TvState } from "@/lib/tv/state";
 import { Sound } from "@/lib/sound";
 import { rectInFrame } from "@/lib/tv/frame";
@@ -113,8 +113,13 @@ function Tv() {
         <div className="relative flex h-dvh items-center justify-center overflow-hidden">
           <Backdrop />
           <img src="/logo.png" alt="Baudiful Quizzez" className="absolute left-[2vw] top-[1.5vh] h-[11vh]" />
-          <div className="relative flex h-full w-full items-center justify-center pt-[4vh]">
-            <ModeGrid />
+          <div className="relative flex h-full w-full flex-col">
+            <div className="h-[14vh] shrink-0" />
+            <div className="flex min-h-0 flex-1 items-center justify-center">
+              <ModeGrid />
+            </div>
+            {/* Platz wie der Beitritts-Link beim Host, damit alles gleich sitzt. */}
+            <div aria-hidden className="pb-3 text-sm font-bold">&nbsp;</div>
           </div>
           {mode && <Zoomed key={mode.id} id={mode.id} name={mode.name} />}
         </div>
@@ -170,9 +175,14 @@ function Zoomed({ id, name }: { id: string; name: string }) {
       className="tv-zoom fixed z-40 overflow-hidden bg-[#02050f]"
       style={from}
     >
-      {/* Das quadratische Bild ganz, dahinter weichgezeichnet bis an die Raender. */}
-      <img src={`/tiles/${id}.webp`} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-3xl" />
-      <img src={`/tiles/${id}.webp`} alt={name} className="tv-feather relative h-full w-full object-contain" />
+      {/* Das Bild fuellt den ganzen Fernseher. */}
+      <img
+        src={`/tiles/${id}.webp`}
+        alt={name}
+        className="h-full w-full object-cover"
+        style={{ objectPosition: `50% ${TILES.find((tile) => tile.id === id)?.zoom ?? 50}%` }}
+      />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-[#02050f] to-transparent" />
       <span className="absolute inset-x-0 bottom-[5vh] text-center text-[9vh] font-black italic leading-none text-white [text-shadow:0_0.05em_0.3em_#000,0_0_0.6em_#000]">
         {name}
       </span>
