@@ -13,6 +13,7 @@ const uploadFolders = {
   "pool-solution-audio": "pool-solution-audio",
   "host-image": "images",
   "host-audio": "audio",
+  "hl-image": "higher-lower",
 } as const;
 
 function getFileExtension(fileName: string) {

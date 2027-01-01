@@ -30,7 +30,7 @@ export type HlPlayer = {
 
 export type HlEvent = {
   seq: number;
-  type: "none" | "category" | "correct" | "wrong" | "categoryDone" | "finished";
+  type: "none" | "category" | "correct" | "wrong" | "finished";
   itemId?: string;
   playerId?: string;
 };

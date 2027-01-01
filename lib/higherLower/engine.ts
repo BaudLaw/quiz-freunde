@@ -188,7 +188,6 @@ function finishCategory(state: HlState) {
   state.phase = "categoryDone";
   state.timerEnd = 0;
   state.timerLeft = 0;
-  nextEvent(state, { ...state.event, type: "categoryDone" });
 }
 
 // Naechster lebender Spieler; am Ende der Runde wird abgerechnet.

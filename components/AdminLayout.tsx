@@ -120,6 +120,9 @@ export default function AdminLayout({
               <Link href="/host" style={navLinkStyle}>
                 Host
               </Link>
+              <Link href="/higher-lower/sets" style={navLinkStyle}>
+                Higher/Lower
+              </Link>
               <AdminLogoutButton />
             </nav>
           </div>
