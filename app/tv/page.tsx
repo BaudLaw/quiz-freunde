@@ -167,10 +167,15 @@ function Zoomed({ id, name }: { id: string; name: string }) {
   return (
     <div
       data-testid="tv-zoom"
-      className="tv-zoom fixed z-40 flex items-center justify-center bg-[#02050f]"
+      className="tv-zoom fixed z-40 overflow-hidden bg-[#02050f]"
       style={from}
     >
-      <img src={`/tiles/${id}.webp`} alt={name} className="h-full w-full object-contain" />
+      {/* Das quadratische Bild ganz, dahinter weichgezeichnet bis an die Raender. */}
+      <img src={`/tiles/${id}.webp`} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-3xl" />
+      <img src={`/tiles/${id}.webp`} alt={name} className="tv-feather relative h-full w-full object-contain" />
+      <span className="absolute inset-x-0 bottom-[5vh] text-center text-[9vh] font-black italic leading-none text-white [text-shadow:0_0.05em_0.3em_#000,0_0_0.6em_#000]">
+        {name}
+      </span>
     </div>
   );
 }

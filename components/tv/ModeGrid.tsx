@@ -1,3 +1,4 @@
+import TileFace from "@/components/tv/TileFace";
 import { MODES, TILES } from "@/lib/tv/modes";
 
 // Alle Spielmodi auf einen Blick, ohne Scrollen. Ohne onSelect nur zum Zeigen.
@@ -7,17 +8,15 @@ export default function ModeGrid({
   onSelect?: (mode: (typeof MODES)[number]) => void;
 }) {
   return (
-    <div className="grid w-[min(92vw,56vh)] grid-cols-2 gap-[clamp(0.5rem,1.9vw,2.4rem)] landscape:w-[min(85vw,146vh)] landscape:grid-cols-3">
+    <div className="grid w-[min(92vw,56vh)] grid-cols-2 gap-[clamp(0.5rem,1.9vw,2.4rem)] landscape:w-[min(85vw,132vh)] landscape:grid-cols-3">
       {TILES.map((tile) => {
         const mode = MODES.find((entry) => entry.id === tile.id);
         const style = { "--tile-glow": tile.glow } as React.CSSProperties;
-        const image = (
-          <img src={`/tiles/${tile.id}.webp`} alt={tile.name} className="h-full w-full object-contain" />
-        );
+        const image = <TileFace tile={tile} />;
 
         if (mode && onSelect) {
           return (
-            <button key={tile.id} type="button" style={style} onClick={() => onSelect(mode)} className="mode-tile mode-tile-active">
+            <button key={tile.id} type="button" style={style} aria-label={tile.name} onClick={() => onSelect(mode)} className="mode-tile mode-tile-active">
               {image}
             </button>
           );
