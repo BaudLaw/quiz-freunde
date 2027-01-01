@@ -2,9 +2,10 @@
 
 import { useCallback, useState } from "react";
 import QRCode from "react-qr-code";
-import { AnswerCard, FinalRanking } from "@/components/bluff/Parts";
+import { AnswerCard } from "@/components/bluff/Parts";
 import { useBluff, useTimer } from "@/components/bluff/useBluff";
-import { MIN_PLAYERS, REVEAL_PHASES } from "@/lib/bluff/engine";
+import HostEnd from "@/components/HostEnd";
+import { MIN_PLAYERS, ranking, REVEAL_PHASES } from "@/lib/bluff/engine";
 import { mediaKind } from "@/lib/bluff/questions";
 import type { BluffView } from "@/lib/bluff/view";
 import { api } from "@/lib/client/api";
@@ -56,6 +57,16 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
           Zurück
         </button>
       </div>
+    );
+  }
+
+  if (view.phase === "game_finished") {
+    return (
+      <HostEnd rows={ranking(view.players.filter((p) => !p.removed))} onNewGame={onLeave}>
+        <a className={button} href={`/bluff/display/${code}`} target="_blank" rel="noreferrer">
+          Display öffnen
+        </a>
+      </HostEnd>
     );
   }
 
@@ -114,8 +125,6 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
           <p className="text-slate-400">QR-Code scannen oder Code {code} eingeben. Er ist auch auf dem Display.</p>
         </section>
       )}
-
-      {phase === "game_finished" && <FinalRanking view={view} />}
 
       {view.answers.length > 0 && (
         <section className="grid gap-2 sm:grid-cols-2">
@@ -226,16 +235,14 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
         ))}
       </section>
 
-      {phase !== "game_finished" && (
-        <button
-          type="button"
-          className={`${button} justify-self-center border-rose-700`}
-          disabled={busy}
-          onClick={() => window.confirm("Spiel wirklich beenden?") && act("finish")}
-        >
-          Spiel beenden
-        </button>
-      )}
+      <button
+        type="button"
+        className={`${button} justify-self-center border-rose-700`}
+        disabled={busy}
+        onClick={() => window.confirm("Spiel wirklich beenden?") && act("finish")}
+      >
+        Spiel beenden
+      </button>
     </div>
   );
 }
