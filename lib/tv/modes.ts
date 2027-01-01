@@ -58,11 +58,12 @@ export const MODES: {
 ];
 
 // Alle sechs Kacheln in Anzeige-Reihenfolge; ohne "mode" noch nicht spielbar.
-export const TILES: { id: string; name: string; glow: string }[] = [
-  { id: "jeopardy", name: "Jeopardy", glow: "#22b7ff" },
-  { id: "higher-lower", name: "Higher or Lower", glow: "#2fe27a" },
-  { id: "bluff", name: "Bluff Quiz", glow: "#b060ff" },
-  { id: "quiz-casino", name: "Quiz Casino", glow: "#ffc928" },
-  { id: "impostor", name: "Impostor", glow: "#ff3b3b" },
-  { id: "guess-the-price", name: "Guess the Price", glow: "#ff8a1f" },
+// focus: welcher Teil des quadratischen Bilds sichtbar bleibt (0 oben, 100 unten).
+export const TILES: { id: string; name: string; glow: string; focus: number }[] = [
+  { id: "jeopardy", name: "Jeopardy", glow: "#22b7ff", focus: 100 },
+  { id: "higher-lower", name: "Higher or Lower", glow: "#2fe27a", focus: 45 },
+  { id: "bluff", name: "Bluff Quiz", glow: "#b060ff", focus: 55 },
+  { id: "quiz-casino", name: "Quiz Casino", glow: "#ffc928", focus: 40 },
+  { id: "impostor", name: "Impostor", glow: "#ff3b3b", focus: 40 },
+  { id: "guess-the-price", name: "Guess the Price", glow: "#ff8a1f", focus: 55 },
 ];
