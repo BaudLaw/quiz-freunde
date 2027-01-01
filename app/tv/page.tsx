@@ -5,6 +5,7 @@ import AdminAuthGate from "@/components/AdminAuthGate";
 import BluffDisplay from "@/components/bluff/Display";
 import HigherLowerDisplay from "@/components/higherLower/Display";
 import JeopardyDisplay from "@/components/jeopardy/Display";
+import Backdrop from "@/components/tv/Backdrop";
 import ModeGrid from "@/components/tv/ModeGrid";
 import { TvVolumes } from "@/components/tv/volume";
 import { useWakeLock } from "@/components/useWakeLock";
@@ -109,12 +110,11 @@ function Tv() {
           {mode.id === "bluff" && <BluffDisplay code={state.code} embedded />}
         </div>
       ) : (
-        <div className="relative flex h-dvh flex-col gap-[2vh] overflow-hidden p-[3vh]">
-          <header className="flex items-center justify-center gap-6">
-            <img src="/logo.png" alt="" className="h-[12vh]" />
-            <h1 className="text-[clamp(1.6rem,4vw,4rem)] font-black">Baudiful Quizzez</h1>
-          </header>
-          <ModeGrid />
+        <div className="relative flex h-dvh items-center justify-center overflow-hidden">
+          <Backdrop />
+          <div className="relative flex h-full w-full items-center justify-center landscape:pt-[14vh]">
+            <ModeGrid />
+          </div>
           {mode && <Zoomed key={mode.id} id={mode.id} name={mode.name} />}
         </div>
       )}
