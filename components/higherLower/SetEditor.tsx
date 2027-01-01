@@ -4,9 +4,9 @@ import { useState, type CSSProperties } from "react";
 import AdminButton from "@/components/AdminButton";
 import AdminCard from "@/components/AdminCard";
 import { uploadAdminMedia } from "@/lib/adminStorage";
-import { api } from "@/lib/higherLower/api";
+import { api } from "@/lib/client/api";
 import { formatValue, ITEMS_PER_SET, parseValue } from "@/lib/higherLower/engine";
-import { shrinkImage } from "@/lib/higherLower/images";
+import { shrinkImage } from "@/lib/client/images";
 import { DIFFICULTIES, prepareSet } from "@/lib/higherLower/sets";
 import type { HlSet } from "@/lib/higherLower/types";
 

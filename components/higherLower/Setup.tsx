@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import AdminButton from "@/components/AdminButton";
 import AdminCard from "@/components/AdminCard";
 import { inputStyle } from "@/components/higherLower/SetEditor";
-import { api } from "@/lib/higherLower/api";
+import { api } from "@/lib/client/api";
 import { shuffle } from "@/lib/higherLower/engine";
 import { DIFFICULTIES } from "@/lib/higherLower/sets";
 import type { HlSet } from "@/lib/higherLower/types";

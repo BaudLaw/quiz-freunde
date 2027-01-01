@@ -14,6 +14,7 @@ const uploadFolders = {
   "host-image": "images",
   "host-audio": "audio",
   "hl-image": "higher-lower",
+  "bluff-media": "bluff",
 } as const;
 
 function getFileExtension(fileName: string) {

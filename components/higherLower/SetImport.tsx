@@ -5,8 +5,8 @@ import { useState } from "react";
 import AdminButton from "@/components/AdminButton";
 import AdminCard from "@/components/AdminCard";
 import { uploadAdminMedia } from "@/lib/adminStorage";
-import { api } from "@/lib/higherLower/api";
-import { shrinkImage } from "@/lib/higherLower/images";
+import { api } from "@/lib/client/api";
+import { shrinkImage } from "@/lib/client/images";
 import { readSets, type ImportSet } from "@/lib/higherLower/import";
 import { fileKey, mimeType, parseCsvText, parseXlsx } from "@/lib/poolPackage";
 
