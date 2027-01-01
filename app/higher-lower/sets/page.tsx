@@ -6,7 +6,7 @@ import AdminCard from "@/components/AdminCard";
 import AdminLayout from "@/components/AdminLayout";
 import SetEditor, { emptyDraft, toDraft, type SetDraft } from "@/components/higherLower/SetEditor";
 import SetImport from "@/components/higherLower/SetImport";
-import { api } from "@/lib/higherLower/api";
+import { api } from "@/lib/client/api";
 import { DIFFICULTIES } from "@/lib/higherLower/sets";
 import type { HlSet } from "@/lib/higherLower/types";
 

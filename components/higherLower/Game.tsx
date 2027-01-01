@@ -4,7 +4,7 @@ import { useState } from "react";
 import Board, { Players } from "@/components/higherLower/Board";
 import Results from "@/components/higherLower/Results";
 import { useCountdown, useGame } from "@/components/higherLower/useGame";
-import { api } from "@/lib/higherLower/api";
+import { api } from "@/lib/client/api";
 import { formatValue, type HlAction } from "@/lib/higherLower/engine";
 import type { HlView } from "@/lib/higherLower/view";
 

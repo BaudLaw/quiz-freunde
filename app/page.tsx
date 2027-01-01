@@ -114,7 +114,23 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-slate-700 p-6 text-center text-slate-500 sm:col-span-2">
+          <section className="quiz-panel quiz-glow flex flex-col gap-5 rounded-3xl border-2 border-cyan-400/60 p-6 text-center">
+            <div>
+              <h2 className="text-3xl font-black text-cyan-300">Bluff Quiz</h2>
+              <p className="mt-2 text-slate-300">Erfinden, täuschen, Wahrheit erkennen.</p>
+            </div>
+
+            <div className="mt-auto grid gap-3">
+              <Link href="/bluff/host" className="quiz-button rounded-xl bg-cyan-500 px-6 py-4 font-black text-black">
+                Spiel hosten
+              </Link>
+              <Link href="/bluff/join" className="rounded-xl border border-cyan-400/60 px-6 py-4 font-bold hover:bg-cyan-400/10">
+                Beitreten
+              </Link>
+            </div>
+          </section>
+
+          <section className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-slate-700 p-6 text-center text-slate-500">
             <h2 className="text-2xl font-black">Neuer Spielmodus</h2>
             <p>Kommt bald</p>
           </section>

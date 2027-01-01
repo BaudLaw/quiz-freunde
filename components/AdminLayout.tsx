@@ -123,6 +123,9 @@ export default function AdminLayout({
               <Link href="/higher-lower/sets" style={navLinkStyle}>
                 Higher/Lower
               </Link>
+              <Link href="/bluff/questions" style={navLinkStyle}>
+                Bluff Quiz
+              </Link>
               <AdminLogoutButton />
             </nav>
           </div>

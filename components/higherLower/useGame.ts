@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/lib/higherLower/api";
+import { api } from "@/lib/client/api";
 import type { HlView } from "@/lib/higherLower/view";
 import { supabase } from "@/lib/supabase";
 
