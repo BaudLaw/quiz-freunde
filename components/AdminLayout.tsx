@@ -1,8 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import AdminAuthGate from "@/components/AdminAuthGate";
 import AdminFeedbackLayer from "@/components/AdminFeedbackLayer";
-import AdminLogoutButton from "@/components/AdminLogoutButton";
+import HostHeader from "@/components/HostHeader";
 
 type AdminLayoutProps = {
   title: string;
@@ -36,6 +35,7 @@ export default function AdminLayout({
           gap: 24,
         }}
       >
+        <HostHeader />
         <header
           style={{
             display: "grid",
@@ -67,7 +67,7 @@ export default function AdminLayout({
                   textTransform: "uppercase",
                 }}
               >
-                Quizfreunde Admin
+                Baudiful Quizzez
               </p>
 
               <h1
@@ -95,39 +95,7 @@ export default function AdminLayout({
                 </p>
               ) : null}
             </div>
-
-            <nav
-              style={{
-                display: "flex",
-                gap: 10,
-                flexWrap: "wrap",
-                justifyContent: "flex-end",
-              }}
-            >
-              {headerAction}
-              <Link href="/admin" style={navLinkStyle}>
-                Admin
-              </Link>
-              <Link href="/pools" style={navLinkStyle}>
-                Pools
-              </Link>
-              <Link href="/generator" style={navLinkStyle}>
-                Generator
-              </Link>
-              <Link href="/quiz-sets" style={navLinkStyle}>
-                Quiz-Sets
-              </Link>
-              <Link href="/host" style={navLinkStyle}>
-                Host
-              </Link>
-              <Link href="/higher-lower/sets" style={navLinkStyle}>
-                Higher/Lower
-              </Link>
-              <Link href="/bluff/questions" style={navLinkStyle}>
-                Bluff Quiz
-              </Link>
-              <AdminLogoutButton />
-            </nav>
+            {headerAction}
           </div>
         </header>
 
@@ -143,18 +111,3 @@ export default function AdminLayout({
     </main>
   );
 }
-
-const navLinkStyle = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minHeight: 38,
-  padding: "9px 13px",
-  borderRadius: 999,
-  border: "1px solid rgba(148, 163, 184, 0.35)",
-  background: "rgba(15, 23, 42, 0.7)",
-  color: "#e0f2fe",
-  textDecoration: "none",
-  fontSize: 14,
-  fontWeight: 700,
-} satisfies React.CSSProperties;

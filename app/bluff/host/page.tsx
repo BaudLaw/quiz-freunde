@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import AdminAuthGate from "@/components/AdminAuthGate";
 import AdminLayout from "@/components/AdminLayout";
+import HostHeader from "@/components/HostHeader";
+import TvSync from "@/components/tv/TvSync";
 import HostGame from "@/components/bluff/HostGame";
 import HostSetup from "@/components/bluff/HostSetup";
 
@@ -27,6 +29,10 @@ export default function BluffHost() {
     return (
       <main className="min-h-dvh bg-[#020617] text-white">
         <AdminAuthGate>
+          <TvSync mode="bluff" code={code} />
+          <div className="p-3 pb-0">
+            <HostHeader sub={false} />
+          </div>
           <HostGame code={code} onLeave={() => open("")} />
         </AdminAuthGate>
       </main>
@@ -35,6 +41,7 @@ export default function BluffHost() {
 
   return (
     <AdminLayout title="Bluff Quiz" subtitle="Neues Spiel vorbereiten.">
+      <TvSync mode="bluff" code="" />
       <HostSetup onStart={open} />
     </AdminLayout>
   );

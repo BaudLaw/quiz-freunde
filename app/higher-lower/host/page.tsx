@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import AdminAuthGate from "@/components/AdminAuthGate";
 import AdminLayout from "@/components/AdminLayout";
+import HostHeader from "@/components/HostHeader";
+import TvSync from "@/components/tv/TvSync";
 import Game from "@/components/higherLower/Game";
 import Setup from "@/components/higherLower/Setup";
 
@@ -27,6 +29,10 @@ export default function HigherLowerHost() {
     return (
       <main className="min-h-dvh bg-[#020617] text-white">
         <AdminAuthGate>
+          <TvSync mode="higher-lower" code={code} />
+          <div className="p-3 pb-0">
+            <HostHeader sub={false} />
+          </div>
           <Game code={code} onLeave={() => open("")} />
         </AdminAuthGate>
       </main>
@@ -35,6 +41,7 @@ export default function HigherLowerHost() {
 
   return (
     <AdminLayout title="Higher or Lower" subtitle="Neues Spiel vorbereiten.">
+      <TvSync mode="higher-lower" code="" />
       <Setup onStart={open} />
     </AdminLayout>
   );

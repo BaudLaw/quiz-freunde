@@ -9,7 +9,7 @@ export default function AdminLogoutButton() {
     }).catch(() => null);
 
     sessionStorage.removeItem(SESSION_KEY);
-    window.location.href = "/admin";
+    window.location.href = "/#modi";
   }
 
   return (

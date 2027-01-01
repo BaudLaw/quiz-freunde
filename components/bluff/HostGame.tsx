@@ -63,10 +63,7 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
   if (view.phase === "game_finished") {
     return (
       <HostEnd rows={ranking(view.players.filter((p) => !p.removed))} onNewGame={onLeave}>
-        <a className={button} href={`/bluff/display/${code}`} target="_blank" rel="noreferrer">
-          Display öffnen
-        </a>
-      </HostEnd>
+        </HostEnd>
     );
   }
 
@@ -86,9 +83,6 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
           <p className="text-cyan-300" aria-live="polite">{PHASES[phase]}</p>
         </div>
         <div className="flex gap-2">
-          <a className={button} href={`/bluff/display/${code}`} target="_blank" rel="noreferrer">
-            Display öffnen
-          </a>
           <button type="button" className={button} onClick={onLeave}>
             Zur Übersicht
           </button>

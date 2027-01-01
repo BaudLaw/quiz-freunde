@@ -12,7 +12,7 @@ import { loadHostRoomCode, saveHostRoomCode } from "@/lib/hostRoom";
 import { splitAnswerOptions } from "@/lib/answerOptions";
 import AdminLayout from "@/components/AdminLayout";
 import TeamSetup from "@/components/TeamSetup";
-import VolumeSettings from "@/components/VolumeSettings";
+import TvSync from "@/components/tv/TvSync";
 import { teamGroups, teamOf, hasTeams } from "@/lib/teams";
 import { uploadAdminMedia } from "@/lib/adminStorage";
 import {
@@ -142,6 +142,8 @@ function parseCSV(text: string) {
 
 export default function HostPage() {
   const [roomCode, setRoomCode] = useState("");
+  // Erst wenn der gemerkte Raum gelesen ist, erfaehrt der Fernseher davon.
+  const [restored, setRestored] = useState(false);
   const [quizTitle, setQuizTitle] = useState("");
 
   const [csvFile, setCsvFile] =
@@ -196,7 +198,10 @@ export default function HostPage() {
 
   useEffect(() => {
     const saved = loadHostRoomCode();
-    if (saved) queueMicrotask(() => setRoomCode(saved));
+    queueMicrotask(() => {
+      if (saved) setRoomCode(saved);
+      setRestored(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -710,10 +715,10 @@ async function resetGame() {
 
 return (
   <AdminLayout
-    title="Baud_iful Quiz"
+    title="Jeopardy"
     subtitle="Board-konforme Quiz-Sets starten und Spielräume erzeugen."
-    headerAction={<VolumeSettings roomCode={roomCode} room={room} />}
   >
+    <TvSync mode="jeopardy" code={restored ? roomCode : null} />
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[1.4fr_0.6fr]">
       <div className="space-y-6">
 
