@@ -3,7 +3,14 @@
 import { currentSet, itemById } from "./engine";
 import type { HlPlayer, HlSetMeta, HlState } from "./types";
 
-export type HlCard = { id: string; name: string; image: string; value?: number };
+export type HlCard = {
+  id: string;
+  name: string;
+  image: string;
+  value?: number;
+  // Bei der Aufloesung: wurde von niemandem eingeordnet.
+  missed?: boolean;
+};
 
 export type HlView = Pick<
   HlState,
@@ -30,6 +37,10 @@ export function publicView(code: string, version: number, state: HlState): HlVie
   void items;
   void _id;
 
+  const sorted = [...currentSet(state).items].sort((a, b) => a.value - b.value);
+  const startId = sorted[Math.floor(sorted.length / 2)].id;
+  const revealed = state.phase === "revealed";
+
   return {
     code,
     version,
@@ -48,11 +59,19 @@ export function publicView(code: string, version: number, state: HlState): HlVie
     setIndex: state.setIndex,
     setCount: state.sets.length,
     players: state.players,
-    placed: state.placed.map((id) => ({ ...itemById(state, id)! })),
-    open: state.open.map((id) => {
-      const { name, image } = itemById(state, id)!;
-      return { id, name, image };
-    }),
+    // Werte bleiben bis zur Aufloesung verdeckt; nur die Startkarte zeigt ihren.
+    placed: revealed
+      ? sorted.map((item) => ({ ...item, missed: !state.placed.includes(item.id) }))
+      : state.placed.map((id) => {
+          const { name, image, value } = itemById(state, id)!;
+          return id === startId ? { id, name, image, value } : { id, name, image };
+        }),
+    open: revealed
+      ? []
+      : state.open.map((id) => {
+          const { name, image } = itemById(state, id)!;
+          return { id, name, image };
+        }),
   };
 }
 

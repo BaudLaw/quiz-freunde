@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Board, { Players } from "@/components/higherLower/Board";
-import Results from "@/components/higherLower/Results";
+import Results, { CategoryPoints } from "@/components/higherLower/Results";
 import { useCountdown, useGame } from "@/components/higherLower/useGame";
 import { api } from "@/lib/client/api";
 import { formatValue, type HlAction } from "@/lib/higherLower/engine";
@@ -93,8 +93,31 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
           selected={chosen}
           onSelect={setSelected}
           onPlace={(position) => chosen && act({ type: "place", itemId: chosen, position })}
+          summary={<CategoryPoints view={view} />}
         />
       </div>
+
+      {(view.phase === "noLives" || view.phase === "categoryDone" || view.phase === "revealed") && (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {view.phase === "noLives" && (
+            <>
+              <p className="w-full text-center font-bold">Niemand hat mehr ein Leben.</p>
+              <button type="button" className={button} disabled={busy} onClick={() => act({ type: "suddenDeath" })}>
+                Stechen mit 1 Herz
+              </button>
+            </>
+          )}
+          {view.phase !== "revealed" ? (
+            <button type="button" className={`${button} !bg-cyan-500 !text-black`} disabled={busy} onClick={() => act({ type: "reveal" })}>
+              Board auflösen
+            </button>
+          ) : (
+            <button type="button" className={`${button} !bg-cyan-500 !text-black`} disabled={busy} onClick={() => act({ type: "next" })}>
+              {view.setIndex + 1 < view.setCount ? "Nächste Kategorie starten" : "Endrangliste anzeigen"}
+            </button>
+          )}
+        </div>
+      )}
 
       <Players view={view}>
         {(playerId) =>
@@ -158,14 +181,9 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
         </ol>
       )}
 
-      {!playing && (
+      {view.phase === "finished" && (
         <Results view={view}>
           <div className="flex flex-wrap justify-center gap-3">
-            {view.phase === "categoryDone" && (
-              <button type="button" className={`${button} !bg-cyan-500 !text-black`} disabled={busy} onClick={() => act({ type: "next" })}>
-                {view.setIndex + 1 < view.setCount ? "Nächste Kategorie starten" : "Siegerehrung"}
-              </button>
-            )}
             <button type="button" className={button} disabled={busy || !view.canUndo} onClick={() => act({ type: "undo" })}>
               Rückgängig
             </button>
