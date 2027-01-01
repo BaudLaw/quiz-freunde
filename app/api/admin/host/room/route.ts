@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminRequest";
 import { isBuzzAll } from "@/lib/buzzAll";
 import { JACKPOT_REVEAL_MS } from "@/lib/jackpot";
+import { gameSettings } from "@/lib/tv/server";
 import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams, teamGroups } from "@/lib/teams";
 import { supabase } from "@/lib/supabaseServer";
@@ -460,7 +461,7 @@ export async function POST(request: Request) {
 
   if (action === "start-timer") {
     const { data, error } = await updateRoom(roomCode, {
-      timer_end: Date.now() + 30000,
+      timer_end: Date.now() + (await gameSettings()).timer * 1000,
     });
 
     if (error) {

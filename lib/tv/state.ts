@@ -1,4 +1,5 @@
 // Was der Fernseher gerade zeigt, plus die Einstellungen aus dem Zahnrad.
+import { THEMES, type Theme } from "./themes";
 import { DEFAULT_VOLUMES, normalizeVolumes, type Volumes } from "@/lib/volumes";
 
 export type TvMode = "" | "jeopardy" | "higher-lower" | "bluff";
@@ -11,6 +12,13 @@ export type TvState = {
   volumes: Volumes;
   master: number;
   muted: boolean;
+  theme: Theme;
+  brightness: number;
+  scale: number;
+  animations: boolean;
+  // Jeopardy
+  timer: number;
+  jackpot: boolean;
   // Wird fuer den Testton hochgezaehlt.
   test: number;
 };
@@ -23,6 +31,12 @@ export const DEFAULT_TV: TvState = {
   volumes: DEFAULT_VOLUMES,
   master: 100,
   muted: false,
+  theme: "cyan",
+  brightness: 100,
+  scale: 100,
+  animations: true,
+  timer: 30,
+  jackpot: true,
   test: 0,
 };
 
@@ -38,11 +52,18 @@ export function mergeTv(current: unknown, patch: unknown): TvState {
   if (typeof next.code === "string" && /^[A-Za-z0-9]{0,8}$/.test(next.code)) {
     result.code = next.code.toUpperCase();
   }
-  for (const key of ["blank", "rules", "muted"] as const) {
+  for (const key of ["blank", "rules", "muted", "animations", "jackpot"] as const) {
     if (typeof next[key] === "boolean") result[key] = next[key] as boolean;
   }
-  if (typeof next.master === "number" && Number.isFinite(next.master)) {
-    result.master = Math.min(100, Math.max(0, Math.round(next.master)));
+  const ranges = { master: [0, 100], brightness: [60, 140], scale: [85, 100], timer: [5, 120] } as const;
+  for (const key of ["master", "brightness", "scale", "timer"] as const) {
+    const value = next[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) continue;
+    const [min, max] = ranges[key];
+    result[key] = Math.min(max, Math.max(min, Math.round(value)));
+  }
+  if (typeof next.theme === "string" && Object.hasOwn(THEMES, next.theme)) {
+    result.theme = next.theme as Theme;
   }
   if (next.volumes) result.volumes = normalizeVolumes({ ...result.volumes, ...(next.volumes as object) });
   if (next.test === true) result.test = base.test + 1;

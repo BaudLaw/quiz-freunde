@@ -18,6 +18,7 @@ import { normalizeVolumes } from "@/lib/volumes";
 import { hasTeams } from "@/lib/teams";
 import { isVideoUrl, runMediaCommand } from "@/lib/media";
 import QRCode from "react-qr-code";
+import { rectInFrame } from "@/lib/tv/frame";
 import { TvVolumes } from "@/components/tv/volume";
 
 
@@ -109,7 +110,7 @@ const solutionAudioRef =
             category: selected.category,
             points: questionValue(selected),
             jackpot,
-            rect: card.getBoundingClientRect(),
+            rect: rectInFrame(card),
           });
           setTimeout(loadData, holdMs + 50);
           return;

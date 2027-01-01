@@ -968,7 +968,7 @@ return (
                 }}
                 className="bg-orange-500 rounded-2xl px-2 py-6 text-xl font-black"
               >
-                30s Timer
+                Timer starten
               </button>
             </div>
 
