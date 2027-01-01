@@ -61,9 +61,6 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
         <button type="button" className={button} disabled={busy || !view.canUndo} onClick={() => act({ type: "undo" })}>
           Rückgängig
         </button>
-        <a className={button} href={`/higher-lower/display/${code}`} target="_blank" rel="noreferrer">
-          Display öffnen
-        </a>
         {message && <p className="w-full text-center text-rose-300">{message}</p>}
       </HostEnd>
     );
@@ -94,9 +91,6 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
           )}
         </p>
         <div className="flex flex-wrap gap-2">
-          <a className={button} href={`/higher-lower/display/${code}`} target="_blank" rel="noreferrer">
-            Display öffnen
-          </a>
           <button type="button" className={button} onClick={onLeave}>
             Zur Übersicht
           </button>

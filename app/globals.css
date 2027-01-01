@@ -164,3 +164,28 @@ body {
 .bluff-pop { animation: bluff-pop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
 @keyframes bluff-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bluff-pop { animation: none; } }
+
+/* Fernseher: Kachel waechst auf den ganzen Bildschirm. */
+@keyframes tv-zoom {
+  to {
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+@keyframes tv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tv-zoom {
+  animation: tv-zoom 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.tv-fade {
+  animation: tv-fade 0.5s ease-out;
+}
