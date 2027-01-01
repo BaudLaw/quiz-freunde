@@ -1,6 +1,7 @@
-// Jackpotfelder: pro Spiel fuenf zufaellige Felder, die doppelt zaehlen.
+// Jackpotfelder: pro Spiel fuenf zufaellige Felder mit Zusatzpunkten.
 
 export const JACKPOT_COUNT = 5;
+export const JACKPOT_BONUS = 200;
 // So lange bleibt die goldene Karte stehen, bevor die Frage aufgeht.
 export const JACKPOT_REVEAL_MS = 5000;
 
@@ -40,5 +41,5 @@ export function questionValue(question: {
   points?: number;
   is_jackpot?: boolean;
 }) {
-  return Number(question.points || 0) * (question.is_jackpot ? 2 : 1);
+  return Number(question.points || 0) + (question.is_jackpot ? JACKPOT_BONUS : 0);
 }
