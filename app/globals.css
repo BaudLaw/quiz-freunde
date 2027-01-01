@@ -199,3 +199,41 @@ body {
   animation-iteration-count: 1 !important;
   transition: none !important;
 }
+
+/* Startseite und Fernseher: Logo als Hintergrund. */
+.backdrop {
+  --glow: var(--color-cyan-400, #22d3ee);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--glow) 16%, #04101f) 0%,
+    #04101f 45%,
+    #01040b 100%
+  );
+}
+
+.backdrop-logo {
+  position: absolute;
+  inset: 1% 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--glow) 85%, #0b2a4a),
+    color-mix(in srgb, var(--glow) 35%, #0b2a4a)
+  );
+  opacity: 0.42;
+  mask: url(/logo-bg.png) center / contain no-repeat;
+}
+
+.backdrop-ring {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 3%;
+  bottom: -12%;
+  border-radius: 50%;
+  border: 0.45vh solid transparent;
+  border-top-color: var(--glow);
+  border-left-color: color-mix(in srgb, var(--glow) 55%, transparent);
+  border-right-color: color-mix(in srgb, var(--glow) 55%, transparent);
+  filter: drop-shadow(0 0 1.2vh var(--glow)) drop-shadow(0 0 4vh var(--glow));
+  transform: rotate(-5deg);
+}
