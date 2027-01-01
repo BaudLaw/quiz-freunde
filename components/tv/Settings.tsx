@@ -5,6 +5,7 @@ import { api } from "@/lib/client/api";
 import { sendTv, type TvResponse } from "@/lib/tv/client";
 import { MODES } from "@/lib/tv/modes";
 import { DEFAULT_TV, type TvState } from "@/lib/tv/state";
+import { THEMES, type Theme } from "@/lib/tv/themes";
 import { DEFAULT_VOLUMES, type Volumes } from "@/lib/volumes";
 
 const sliders: [keyof Volumes, string][] = [
@@ -17,19 +18,38 @@ const sliders: [keyof Volumes, string][] = [
 const button =
   "rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm font-bold enabled:cursor-pointer enabled:hover:border-cyan-300 disabled:opacity-40";
 
-function Slider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+function Slider({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 5,
+  unit = " %",
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
+}) {
   return (
     <label className="block">
       <span className="flex justify-between gap-3">
         <span>{label}</span>
-        <span className="shrink-0 font-bold">{value} %</span>
+        <span className="shrink-0 font-bold">
+          {value}
+          {unit}
+        </span>
       </span>
       <input
         type="range"
         aria-label={label}
-        min={0}
-        max={100}
-        step={5}
+        min={min}
+        max={max}
+        step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         className="w-full"
@@ -38,11 +58,36 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
   );
 }
 
-// Das Zahnrad: Ton und Fernseher fuer alle Spielmodi.
+function Toggle({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+    >
+      <span>
+        {label}
+        {hint && <span className="block text-xs text-slate-400">{hint}</span>}
+      </span>
+      <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 ${on ? "justify-end bg-cyan-500" : "justify-start bg-slate-600"}`}>
+        <span className="h-5 w-5 rounded-full bg-white" />
+      </span>
+    </button>
+  );
+}
+
+const TABS = ["Audio", "Anzeige", "Spiel", "Fernseher"] as const;
+
+// Das Zahnrad: Einstellungen fuer alle Spielmodi.
 export default function Settings() {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<TvState>(DEFAULT_TV);
   const [connected, setConnected] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Audio");
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Waehrend des Ziehens nicht mit dem Server-Stand ueberschreiben.
@@ -109,48 +154,115 @@ export default function Settings() {
           </div>
           {error && <p className="text-sm text-rose-300">{error}</p>}
 
-          <section className="space-y-2">
-            <h3 className="text-xs font-black uppercase tracking-widest text-cyan-300">Ton am Fernseher</h3>
-            <Slider label="Gesamtlautstärke" value={state.master} onChange={(master) => slide({ master })} />
-            {sliders.map(([key, label]) => (
-              <Slider
-                key={key}
-                label={label}
-                value={state.volumes[key]}
-                onChange={(value) => slide({ volumes: { ...state.volumes, [key]: value } })}
-              />
+          <div role="tablist" className="grid grid-cols-4 gap-1 rounded-xl bg-slate-900 p-1">
+            {TABS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                aria-selected={tab === name}
+                onClick={() => setTab(name)}
+                className={`cursor-pointer rounded-lg px-1 py-2 text-sm font-bold ${tab === name ? "bg-cyan-500 text-black" : "text-slate-300"}`}
+              >
+                {name}
+              </button>
             ))}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={button} aria-pressed={state.muted} onClick={() => send({ muted: !state.muted })}>
-                {state.muted ? "🔇 Stumm – wieder einschalten" : "🔊 Alles stumm"}
-              </button>
-              <button type="button" className={button} disabled={!connected} onClick={() => sendTv({ test: true }).then(show)}>
-                Testton
-              </button>
-              <button type="button" className={button} onClick={() => send({ volumes: DEFAULT_VOLUMES, master: 100, muted: false })}>
+          </div>
+
+          {tab === "Audio" && (
+            <section className="space-y-3">
+              <Toggle label="Ton" hint="Alles am Fernseher" on={!state.muted} onChange={(on) => send({ muted: !on })} />
+              <Slider label="Gesamtlautstärke" value={state.master} onChange={(master) => slide({ master })} />
+              {sliders.map(([key, label]) => (
+                <Slider
+                  key={key}
+                  label={label}
+                  value={state.volumes[key]}
+                  onChange={(value) => slide({ volumes: { ...state.volumes, [key]: value } })}
+                />
+              ))}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={button} disabled={!connected} onClick={() => sendTv({ test: true }).then(show)}>
+                  Testton
+                </button>
+                <button type="button" className={button} onClick={() => send({ volumes: DEFAULT_VOLUMES, master: 100, muted: false })}>
+                  Standard
+                </button>
+              </div>
+            </section>
+          )}
+
+          {tab === "Anzeige" && (
+            <section className="space-y-3">
+              <div>
+                <p className="mb-1">Farbe</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {(Object.keys(THEMES) as Theme[]).map((theme) => (
+                    <button
+                      key={theme}
+                      type="button"
+                      aria-pressed={state.theme === theme}
+                      onClick={() => send({ theme })}
+                      className={`${button} ${state.theme === theme ? "!border-white" : ""}`}
+                    >
+                      <span
+                        className="mx-auto mb-1 block h-4 w-4 rounded-full"
+                        style={{ background: THEMES[theme].shades?.[1] ?? "#22d3ee" }}
+                      />
+                      {THEMES[theme].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Slider label="Helligkeit" min={60} max={140} value={state.brightness} onChange={(brightness) => slide({ brightness })} />
+              <Slider label="Bildgrösse" min={85} max={100} step={1} value={state.scale} onChange={(scale) => slide({ scale })} />
+              <p className="text-xs text-slate-400">Kleiner stellen, falls der Fernseher die Ränder abschneidet.</p>
+              <Toggle label="Animationen" on={state.animations} onChange={(animations) => send({ animations })} />
+              <button type="button" className={button} onClick={() => send({ theme: "cyan", brightness: 100, scale: 100, animations: true })}>
                 Standard
               </button>
-            </div>
-          </section>
+            </section>
+          )}
 
-          <section className="space-y-2">
-            <h3 className="text-xs font-black uppercase tracking-widest text-cyan-300">Fernseher</h3>
-            <p className="text-sm">
-              <span className={connected ? "text-green-400" : "text-slate-400"}>●</span>{" "}
-              {connected ? "Verbunden" : "Nicht verbunden (über «Display öffnen» starten)"}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={button} aria-pressed={state.blank} onClick={() => send({ blank: !state.blank })}>
-                {state.blank ? "Pause beenden" : "Pause-Bildschirm"}
-              </button>
-              <button type="button" className={button} aria-pressed={state.rules} disabled={!mode} onClick={() => send({ rules: !state.rules })}>
-                {state.rules ? "Regeln ausblenden" : "Spielregeln zeigen"}
-              </button>
-              <button type="button" className={button} onClick={() => send({ mode: "", code: "" })}>
-                Zur Modusauswahl
-              </button>
-            </div>
-          </section>
+          {tab === "Spiel" && (
+            <section className="space-y-3">
+              <p className="text-xs font-black uppercase tracking-widest text-cyan-300">Jeopardy</p>
+              <Slider label="Timer-Dauer" min={5} max={120} unit=" s" value={state.timer} onChange={(timer) => slide({ timer })} />
+              <Toggle label="Jackpotfelder" hint="Gilt ab dem nächsten Spiel" on={state.jackpot} onChange={(jackpot) => send({ jackpot })} />
+              <p className="text-xs text-slate-400">
+                Timer und Punkte von Higher or Lower und Bluff Quiz stellst du beim Hosten ein.
+              </p>
+            </section>
+          )}
+
+          {tab === "Fernseher" && (
+            <section className="space-y-3">
+              <p className="text-sm">
+                <span className={connected ? "text-green-400" : "text-slate-400"}>●</span>{" "}
+                {connected ? "Verbunden" : "Nicht verbunden (über «Display öffnen» starten)"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={button} aria-pressed={state.blank} onClick={() => send({ blank: !state.blank })}>
+                  {state.blank ? "Pause beenden" : "Pause-Bildschirm"}
+                </button>
+                <button type="button" className={button} aria-pressed={state.rules} disabled={!mode} onClick={() => send({ rules: !state.rules })}>
+                  {state.rules ? "Regeln ausblenden" : "Spielregeln zeigen"}
+                </button>
+                <button type="button" className={button} onClick={() => send({ mode: "", code: "" })}>
+                  Zur Modusauswahl
+                </button>
+                <button
+                  type="button"
+                  className={button}
+                  onClick={() =>
+                    navigator.clipboard?.writeText(`${window.location.origin}/tv`).then(() => setCopied(true))
+                  }
+                >
+                  {copied ? "Adresse kopiert ✓" : "TV-Adresse kopieren"}
+                </button>
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>

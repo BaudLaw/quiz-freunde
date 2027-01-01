@@ -5,6 +5,7 @@ import { BUZZ_ALL_TAG } from "@/lib/buzzAll";
 import { supabase } from "@/lib/supabaseServer";
 import { hasTeams, teamGroups } from "@/lib/teams";
 import { pickJackpots } from "@/lib/jackpot";
+import { gameSettings } from "@/lib/tv/server";
 
 export const runtime = "nodejs";
 
@@ -276,7 +277,9 @@ export async function POST(request: Request) {
   }
 
   // Bei jedem Spielstart neu ausgelost; die Quiz-Sets bleiben unveraendert.
-  const jackpots = pickJackpots(questionsData);
+  const jackpots = (await gameSettings()).jackpot
+    ? pickJackpots(questionsData)
+    : new Set<(typeof questionsData)[number]>();
 
   const copiedQuestions = questionsData.map((question, index) => ({
     is_jackpot: jackpots.has(question),

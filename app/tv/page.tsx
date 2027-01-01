@@ -13,6 +13,8 @@ import type { TvResponse } from "@/lib/tv/client";
 import { MODES } from "@/lib/tv/modes";
 import { effectiveVolumes, type TvState } from "@/lib/tv/state";
 import { Sound } from "@/lib/sound";
+import { rectInFrame } from "@/lib/tv/frame";
+import { themeVars } from "@/lib/tv/themes";
 
 // Das Fenster fuer den Fernseher: einmal oeffnen, danach folgt es dem Host.
 export default function TvPage() {
@@ -91,6 +93,15 @@ function Tv() {
 
   return (
     <TvVolumes.Provider value={volumes}>
+      <div
+        data-tv-frame
+        className={`h-dvh w-full overflow-hidden ${state.animations ? "" : "tv-still"}`}
+        style={{
+          ...themeVars(state.theme),
+          transform: state.scale === 100 ? undefined : `scale(${state.scale / 100})`,
+          filter: state.brightness === 100 ? undefined : `brightness(${state.brightness / 100})`,
+        }}
+      >
       {mode && state.code ? (
         <div key={`${mode.id}-${state.code}`} className="tv-fade">
           {mode.id === "jeopardy" && <JeopardyDisplay roomCode={state.code} />}
@@ -112,7 +123,7 @@ function Tv() {
         <div data-testid="tv-rules" className="tv-fade fixed inset-0 z-[1500] flex flex-col items-center justify-center gap-[4vh] bg-[#020617] p-[6vh] text-center">
           <h2 className="text-[clamp(2rem,5vw,5rem)] font-black text-cyan-300">{mode.name} – so geht’s</h2>
           <ol className="max-w-5xl space-y-[2.5vh] text-left text-[clamp(1.1rem,2.4vw,2.4rem)]">
-            {mode.rules.map((rule, index) => (
+            {mode.rules.filter((rule) => state.jackpot || !rule.includes("Jackpot")).map((rule, index) => (
               <li key={rule} className="flex gap-4">
                 <span className="font-black text-cyan-300">{index + 1}.</span>
                 {rule}
@@ -128,6 +139,7 @@ function Tv() {
           <p className="text-2xl font-bold uppercase tracking-[0.4em] text-white/60">Pause</p>
         </div>
       )}
+      </div>
     </TvVolumes.Provider>
   );
 }
@@ -137,7 +149,8 @@ function Zoomed({ id, name }: { id: string; name: string }) {
   const [from, setFrom] = useState<React.CSSProperties | null>(null);
 
   useEffect(() => {
-    const rect = document.querySelector(`[data-tile="${id}"]`)?.getBoundingClientRect();
+    const tile = document.querySelector(`[data-tile="${id}"]`);
+    const rect = tile && rectInFrame(tile);
     const frame = requestAnimationFrame(() =>
       setFrom(
         rect
