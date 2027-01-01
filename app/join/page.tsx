@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useWakeLock } from "@/components/useWakeLock";
 import { joinGameRoom, sendGameBuzz } from "@/lib/gameActions";
 import { getGameRoomData } from "@/lib/gameRoom";
 import { isBuzzAll } from "@/lib/buzzAll";
@@ -51,6 +52,7 @@ function JoinPageContent() {
   const [token, setToken] = useState("");
 
   const searchParams = useSearchParams();
+  const wakeLockFailed = useWakeLock(hasJoined);
 
   useEffect(() => {
     const stored = readStoredPlayer();
@@ -362,6 +364,13 @@ setLeaderboard(data.leaderboard || []);
           >
             <p className="line-clamp-2 text-xl font-bold">{statusText()}</p>
           </div>
+
+          {wakeLockFailed && (
+            <p className="text-center text-sm text-amber-300">
+              Bildschirm kann nicht wach gehalten werden: Stromsparmodus
+              ausschalten oder Bildschirmsperre auf &quot;Nie&quot; stellen.
+            </p>
+          )}
         </div>
       )}
     </main>
