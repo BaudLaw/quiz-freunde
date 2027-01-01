@@ -1,56 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import AdminLogoutButton from "@/components/AdminLogoutButton";
 import Settings from "@/components/tv/Settings";
-import { openTv } from "@/lib/tv/client";
-import { MODES } from "@/lib/tv/modes";
+import { api } from "@/lib/client/api";
+import { openTv, type TvResponse } from "@/lib/tv/client";
 
-const pill =
-  "inline-flex min-h-[38px] cursor-pointer items-center rounded-full border px-4 text-sm font-bold";
-const idle = `${pill} border-slate-400/35 bg-slate-900/70 text-sky-100 hover:border-cyan-300`;
-const active = `${pill} border-cyan-300 bg-cyan-500 text-black`;
+// Ist gerade ein Fernseher-Fenster offen? null = noch unbekannt.
+function useTvConnected() {
+  const [connected, setConnected] = useState<boolean | null>(null);
 
-// Kopfzeile aller Host-Seiten: Modi, Fernseher, Zahnrad und Logout.
-export default function HostHeader({ sub = true }: { sub?: boolean }) {
-  const path = usePathname();
-  const current = MODES.find((mode) => mode.pages.some((page) => page.href === path));
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data } = await api<TvResponse>("/api/admin/tv");
+      if (!active || !data) return;
+      setConnected(Boolean(data.tvSeen) && data.now - Date.parse(data.tvSeen!) < 15000);
+    }
+    load();
+    const interval = window.setInterval(load, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  return connected;
+}
+
+// Kompakte Kopfzeile aller Host- und Verwaltungsseiten.
+export default function HostHeader({ mode }: { mode?: string }) {
+  const connected = useTvConnected();
 
   return (
-    <div className="grid gap-2 text-white">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <nav aria-label="Spielmodi" className="flex flex-wrap items-center gap-2">
-          <Link href="/#modi" aria-label="Zur Modusauswahl" className="mr-1">
-            <img src="/logo.png" alt="" className="h-10" />
-          </Link>
-          {MODES.map((mode) => (
-            <Link key={mode.id} href={mode.host} className={mode === current ? active : idle}>
-              {mode.name}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={openTv} className={idle}>
-            Display öffnen
-          </button>
-          <Settings />
-          <AdminLogoutButton />
-        </div>
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-slate-700 bg-slate-950/95 px-3 backdrop-blur">
+      <div className="flex min-w-0 items-center gap-3">
+        <Link href="/#modi" aria-label="Zur Modusauswahl" className="shrink-0">
+          <img src="/logo.png" alt="" className="h-10" />
+        </Link>
+        {mode && (
+          <span className="truncate border-l border-slate-700 pl-3 font-black text-cyan-300">{mode}</span>
+        )}
       </div>
-      {sub && current && (
-        <nav aria-label={current.name} className="flex flex-wrap gap-4 text-sm font-bold">
-          {current.pages.map((page) => (
-            <Link
-              key={page.href}
-              href={page.href}
-              className={page.href === path ? "text-cyan-300 underline underline-offset-8" : "text-slate-300 hover:text-white"}
-            >
-              {page.label}
-            </Link>
-          ))}
-        </nav>
-      )}
-    </div>
+      <div className="flex items-center gap-2">
+        {connected !== null && (
+          <span data-testid="tv-status" className="hidden items-center gap-1.5 text-xs font-bold text-slate-400 sm:flex">
+            <span aria-hidden className={`h-2 w-2 rounded-full ${connected ? "bg-green-500" : "bg-slate-600"}`} />
+            {connected ? "Display verbunden" : "Kein Display"}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={openTv}
+          className="min-h-[38px] cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm font-bold hover:border-cyan-400"
+        >
+          Display öffnen
+        </button>
+        <Settings />
+        <AdminLogoutButton />
+      </div>
+    </header>
   );
 }

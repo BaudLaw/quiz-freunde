@@ -1,6 +1,6 @@
 // Farbthemen fuer den Fernseher: ersetzt die Cyan-Toene von Tailwind.
 export const THEMES = {
-  cyan: { label: "Cyan", shades: null },
+  cyan: { label: "Standard", shades: null },
   gold: { label: "Gold", shades: ["#fcd34d", "#fbbf24", "#f59e0b", "#451a03"] },
   violet: { label: "Violett", shades: ["#c4b5fd", "#a78bfa", "#8b5cf6", "#2e1065"] },
   green: { label: "Grün", shades: ["#6ee7b7", "#34d399", "#10b981", "#022c22"] },

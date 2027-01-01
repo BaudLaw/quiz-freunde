@@ -939,7 +939,7 @@ return (
       <h2>Pools</h2>
       <div
   style={{
-    border: "1px solid gray",
+    border: "1px solid #263244",
     padding: 16,
     marginBottom: 24,
     maxWidth: 500,
@@ -956,9 +956,9 @@ return (
       width: "100%",
       padding: 10,
       marginBottom: 12,
-      background: "#111",
+      background: "#101827",
       color: "white",
-      border: "1px solid gray",
+      border: "1px solid #263244",
     }}
   />
 
@@ -970,9 +970,9 @@ return (
       width: "100%",
       padding: 10,
       marginBottom: 12,
-      background: "#111",
+      background: "#101827",
       color: "white",
-      border: "1px solid gray",
+      border: "1px solid #263244",
       minHeight: 100,
     }}
   />
@@ -1007,7 +1007,7 @@ return (
               selectedPoolId === pool.id
                 ? "2px solid white"
                 : "1px solid gray",
-            background: "black",
+            background: "#101827",
             color: "white",
             cursor: "pointer",
           }}
@@ -1020,11 +1020,11 @@ return (
 
       <div
         style={{
-          border: "1px solid gray",
+          border: "1px solid #263244",
           padding: 16,
           marginBottom: 24,
           maxWidth: 700,
-          background: "#050505",
+          background: "#101827",
         }}
       >
         <h3>Generator-Vorschau</h3>
@@ -1042,9 +1042,9 @@ onChange={(event) => {
             style={{
               width: "100%",
               padding: 10,
-              background: "#111",
+              background: "#101827",
               color: "white",
-              border: "1px solid #444",
+              border: "1px solid #263244",
               marginBottom: 12,
             }}
           >
@@ -1069,9 +1069,9 @@ onChange={(event) => {
       style={{
         width: "100%",
         padding: 10,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid #444",
+        border: "1px solid #263244",
       }}
     >
       <option value="append">Fragen anhängen</option>
@@ -1089,14 +1089,14 @@ onChange={(event) => {
             style={{
               width: "100%",
               padding: 10,
-              background: "#111",
+              background: "#101827",
               color: "white",
-              border: "1px solid #444",
+              border: "1px solid #263244",
             }}
           />
         </div>       
 
-        <p style={{ color: "gray", fontSize: 14 }}>
+        <p style={{ color: "#94a3b8", fontSize: 14 }}>
           Erstellt eine Vorschau aus aktiven Pool-Fragen. Es wird noch nichts ins Quiz kopiert.
         </p>
 
@@ -1104,15 +1104,15 @@ onChange={(event) => {
   style={{
     marginBottom: 20,
     padding: 12,
-    border: "1px solid #333",
-    background: "#080808",
+    border: "1px solid #263244",
+    background: "#101827",
   }}
 >
   <h3 style={{ marginTop: 0 }}>
     Board-Quiz 6 × 5
   </h3>
 
-  <p style={{ color: "gray", fontSize: 14 }}>
+  <p style={{ color: "#94a3b8", fontSize: 14 }}>
     Wähle bis zu 6 Kategorien. Pro Kategorie wird je eine Frage mit Schwierigkeit 1 bis 5 zufällig ausgewählt.
   </p>
 
@@ -1139,7 +1139,7 @@ onChange={(event) => {
             border: isSelected
               ? "1px solid #00ff88"
               : "1px solid #333",
-            background: isSelected ? "#002b18" : "#111",
+            background: isSelected ? "#002b18" : "#101827",
           }}
         >
           <input
@@ -1153,7 +1153,7 @@ onChange={(event) => {
     })}
   </div>
 
-  <p style={{ color: "gray", fontSize: 14 }}>
+  <p style={{ color: "#94a3b8", fontSize: 14 }}>
     Ausgewählt: {selectedBoardCategories.length} / 6 Kategorien
   </p>
 
@@ -1187,9 +1187,9 @@ onChange={(event) => {
     width: "100%",
     padding: 10,
     marginBottom: 12,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <option value="random">Zufällige Auswahl</option>
@@ -1207,9 +1207,9 @@ onChange={(event) => {
             width: "100%",
             padding: 10,
             marginBottom: 12,
-            background: "#111",
+            background: "#101827",
             color: "white",
-            border: "1px solid gray",
+            border: "1px solid #263244",
           }}
         />
 
@@ -1220,9 +1220,9 @@ onChange={(event) => {
             width: "100%",
             padding: 10,
             marginBottom: 12,
-            background: "#111",
+            background: "#101827",
             color: "white",
-            border: "1px solid gray",
+            border: "1px solid #263244",
           }}
         >
           <option value="">Alle Schwierigkeiten</option>
@@ -1243,9 +1243,9 @@ onChange={(event) => {
             width: "100%",
             padding: 10,
             marginBottom: 12,
-            background: "#111",
+            background: "#101827",
             color: "white",
-            border: "1px solid gray",
+            border: "1px solid #263244",
           }}
         />
 
@@ -1313,10 +1313,10 @@ onChange={(event) => {
               <div
                 key={question.id}
                 style={{
-                  border: "1px solid #333",
+                  border: "1px solid #263244",
                   padding: 12,
                   marginBottom: 8,
-                  background: "#080808",
+                  background: "#101827",
                   color: "white",
                 }}
               >
@@ -1335,11 +1335,11 @@ onChange={(event) => {
 
       <div
         style={{
-          border: "1px solid gray",
+          border: "1px solid #263244",
           padding: 16,
           marginBottom: 24,
           maxWidth: 700,
-          background: "#050505",
+          background: "#101827",
         }}
 >
       <h3>Fragen filtern</h3>
@@ -1353,9 +1353,9 @@ onChange={(event) => {
           width: "100%",
           padding: 10,
           marginBottom: 12,
-          background: "#111",
+          background: "#101827",
           color: "white",
-          border: "1px solid gray",
+          border: "1px solid #263244",
         }}
       />
 
@@ -1366,9 +1366,9 @@ onChange={(event) => {
           width: "100%",
           padding: 10,
           marginBottom: 12,
-          background: "#111",
+          background: "#101827",
           color: "white",
-          border: "1px solid gray",
+          border: "1px solid #263244",
         }}
       >
         <option value="">Alle Schwierigkeiten</option>
@@ -1386,9 +1386,9 @@ onChange={(event) => {
           width: "100%",
           padding: 10,
           marginBottom: 12,
-          background: "#111",
+          background: "#101827",
           color: "white",
-          border: "1px solid gray",
+          border: "1px solid #263244",
         }}
       >
         <option value="active">Nur aktive Fragen</option>
@@ -1396,7 +1396,7 @@ onChange={(event) => {
         <option value="all">Alle Fragen</option>
       </select>
 
-      <p style={{ color: "gray", margin: 0 }}>
+      <p style={{ color: "#94a3b8", margin: 0 }}>
         Angezeigt: {filteredQuestions.length} von {questions.length}
       </p>
     </div>
@@ -1404,16 +1404,16 @@ onChange={(event) => {
     {selectedPoolId && (
       <div
         style={{
-          border: "1px solid gray",
+          border: "1px solid #263244",
           padding: 16,
           marginBottom: 24,
           maxWidth: 700,
-          background: "#050505",
+          background: "#101827",
         }}
       >
         <h3>CSV-Import für Pool-Fragen</h3>
 
-        <p style={{ color: "gray", fontSize: 14 }}>
+        <p style={{ color: "#94a3b8", fontSize: 14 }}>
           Importiert Fragen in den aktuell ausgewählten Pool.
         </p>
 
@@ -1451,7 +1451,7 @@ onChange={(event) => {
       {selectedPoolId && (
   <div
     style={{
-      border: "1px solid gray",
+      border: "1px solid #263244",
       padding: 16,
       marginBottom: 24,
       maxWidth: 700,
@@ -1468,9 +1468,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1481,9 +1481,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     >
       <option value={1}>Schwierigkeit 1 = 100 Punkte</option>
@@ -1501,9 +1501,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
         minHeight: 100,
       }}
     />
@@ -1517,9 +1517,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1532,9 +1532,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1542,9 +1542,9 @@ onChange={(event) => {
     style={{
         marginBottom: 12,
         padding: 10,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
     }}
     >
     <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1573,9 +1573,9 @@ onChange={(event) => {
   style={{
     marginBottom: 12,
     padding: 10,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1606,9 +1606,9 @@ onChange={(event) => {
   style={{
     marginBottom: 12,
     padding: 10,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1639,9 +1639,9 @@ onChange={(event) => {
   style={{
     marginBottom: 12,
     padding: 10,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1676,9 +1676,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
         minHeight: 80,
       }}
     />
@@ -1692,9 +1692,9 @@ onChange={(event) => {
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1721,7 +1721,7 @@ onChange={(event) => {
         <div
           key={question.id}
           style={{
-            border: "1px solid gray",
+            border: "1px solid #263244",
             padding: 12,
             marginBottom: 12,
           }}
@@ -1730,10 +1730,10 @@ onChange={(event) => {
           {editingQuestionId === question.id ? (
             <div
               style={{
-                border: "1px solid #555",
+                border: "1px solid #263244",
                 padding: 12,
                 marginBottom: 12,
-                background: "#080808",
+                background: "#101827",
               }}
             >
               <h3>Frage bearbeiten</h3>
@@ -1747,9 +1747,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1760,9 +1760,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               >
                 <option value={1}>Schwierigkeit 1 = 100 Punkte</option>
@@ -1780,9 +1780,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   minHeight: 100,
                 }}
               />
@@ -1796,9 +1796,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1811,9 +1811,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1825,9 +1825,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   minHeight: 80,
                 }}
               />
@@ -1841,9 +1841,9 @@ onChange={(event) => {
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1866,9 +1866,9 @@ onChange={(event) => {
                 onClick={cancelEditQuestion}
                 style={{
                   padding: "8px 12px",
-                  background: "#222",
+                  background: "#1c2738",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   cursor: "pointer",
                 }}
               >
@@ -1889,7 +1889,7 @@ onChange={(event) => {
                   marginTop: 12,
                   marginBottom: 12,
                   borderRadius: 8,
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   }}
               />
             )}
@@ -1912,7 +1912,7 @@ onChange={(event) => {
             marginTop: 12,
             marginBottom: 12,
             borderRadius: 8,
-            border: "1px solid gray",
+            border: "1px solid #263244",
             }}
         />
         )}
@@ -1934,9 +1934,9 @@ onChange={(event) => {
                 onClick={() => startEditQuestion(question)}
                 style={{
                   padding: "8px 12px",
-                  background: "#222",
+                  background: "#1c2738",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   cursor: "pointer",
                   marginTop: 8,
                   marginRight: 8,

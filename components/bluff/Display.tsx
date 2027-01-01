@@ -70,7 +70,7 @@ export default function BluffDisplay({ code, embedded = false }: { code: string;
 
   if (!view) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-[#020617] text-2xl text-white">
+      <main data-accent="bluff" className="bq flex min-h-dvh items-center justify-center bg-slate-950 text-2xl text-white">
         {error || "Spiel wird geladen …"}
       </main>
     );
@@ -81,7 +81,7 @@ export default function BluffDisplay({ code, embedded = false }: { code: string;
   const columns = view.answers.length > 8 ? 3 : 2;
 
   return (
-    <main className="flex h-dvh flex-col gap-[1.5vh] overflow-hidden bg-[#020617] p-[2vh] text-white">
+    <main data-accent="bluff" className="bq flex h-dvh flex-col gap-[1.5vh] overflow-hidden bg-slate-950 p-[2vh] text-white">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="Baudiful Quizzez" className="h-[8vh]" />

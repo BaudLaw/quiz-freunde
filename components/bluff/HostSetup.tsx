@@ -53,40 +53,46 @@ export default function HostSetup({ onStart }: { onStart: (code: string) => void
           ))}
         </AdminCard>
       )}
-      <AdminCard title="Neuer Raum">
-        <AdminButton href="/bluff/questions">Fragen verwalten</AdminButton>
-        {pools && pools.length === 0 && <p>Noch keine Fragenpools vorhanden.</p>}
-        <label style={{ display: "grid", gap: 4 }}>
-          Fragenpool
-          <select
-            value={pool}
-            onChange={(event) => setPool(event.target.value)}
-            style={{ background: "#0b1220", borderRadius: 10, padding: 10 }}
-          >
-            <option value="">Bitte wählen</option>
-            {pools?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} ({p.count} Fragen)
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: "grid", gap: 4 }}>
-          Anzahl Fragen
-          <input
-            type="number"
-            min={1}
-            max={30}
-            value={count}
-            onChange={(event) => setCount(Number(event.target.value))}
-            style={{ background: "#0b1220", borderRadius: 10, padding: 10, width: 120 }}
-          />
-        </label>
-        {message && <p style={{ color: "#fca5a5" }}>{message}</p>}
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        <AdminCard title="Fragenpool">
+          <AdminButton href="/bluff/questions">Fragen verwalten</AdminButton>
+          {pools && pools.length === 0 && <p>Noch keine Fragenpools vorhanden.</p>}
+          <label style={{ display: "grid", gap: 4 }}>
+            Fragenpool
+            <select value={pool} onChange={(event) => setPool(event.target.value)} style={{ padding: 10 }}>
+              <option value="">Bitte wählen</option>
+              {pools?.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.count} Fragen)
+                </option>
+              ))}
+            </select>
+          </label>
+        </AdminCard>
+        <AdminCard title="Einstellungen">
+          <label style={{ display: "grid", gap: 4 }}>
+            Anzahl Fragen
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={count}
+              onChange={(event) => setCount(Number(event.target.value))}
+              style={{ padding: 10, width: 120 }}
+            />
+          </label>
+          <p className="text-sm text-slate-400">Die Spieler treten danach in der Lobby per QR-Code bei.</p>
+        </AdminCard>
+      </div>
+      <div className="bq-actionbar flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
+        <div>
+          <p className="font-bold">{available ? `${questions} von ${available} Fragen` : "Noch kein Pool gewählt"}</p>
+          {message && <p className="text-sm text-rose-300">{message}</p>}
+        </div>
         <AdminButton variant="primary" onClick={create} disabled={busy || !available}>
           Raum eröffnen{available ? ` (${questions} Fragen)` : ""}
         </AdminButton>
-      </AdminCard>
+      </div>
     </>
   );
 }

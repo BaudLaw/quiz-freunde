@@ -96,7 +96,7 @@ function Tv() {
     <TvVolumes.Provider value={volumes}>
       <div
         data-tv-frame
-        className={`h-dvh w-full overflow-hidden ${state.animations ? "" : "tv-still"}`}
+        className={`h-dvh w-full overflow-hidden ${state.animations ? "" : "tv-still"} ${state.theme === "cyan" ? "" : "tv-themed"}`}
         style={{
           ...themeVars(state.theme),
           transform: state.scale === 100 ? undefined : `scale(${state.scale / 100})`,

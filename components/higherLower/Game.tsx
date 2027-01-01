@@ -73,7 +73,7 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
   const chosen = view.open.some((card) => card.id === selected) ? selected : "";
 
   return (
-    <div className="flex min-h-dvh flex-col gap-3 p-3">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-2 px-3 pt-3">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-black">{view.set.title}</h1>
@@ -86,7 +86,7 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
           {playing && (chosen ? "Jetzt Position anklicken" : `${current.name} ist dran`)}
           {last && (
             <span className={`block text-sm ${last.type === "correct" ? "text-green-400" : "text-rose-400"}`}>
-              {lastName}: {last.type === "correct" ? "richtig" : "falsch"}
+              {last.type === "correct" ? "✓" : "✗"} {lastName}: {last.type === "correct" ? "richtig" : "falsch"}
             </span>
           )}
         </p>
@@ -99,7 +99,22 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
 
       {message && <p className="rounded-xl bg-rose-950 px-4 py-2">{message}</p>}
 
-      <div className="h-[62dvh] min-h-96">
+      <Players view={view}>
+        {(playerId) =>
+          playing && (
+            <div className="mt-1 flex justify-center gap-1">
+              <button type="button" aria-label="Leben abziehen" className={`${button} !px-3 !py-0`} disabled={busy} onClick={() => act({ type: "lives", playerId, delta: -1 })}>
+                −
+              </button>
+              <button type="button" aria-label="Leben geben" className={`${button} !px-3 !py-0`} disabled={busy} onClick={() => act({ type: "lives", playerId, delta: 1 })}>
+                +
+              </button>
+            </div>
+          )
+        }
+      </Players>
+
+      <div className="h-[calc(100dvh-18.5rem)] min-h-80">
         <Board
           view={view}
           selected={chosen}
@@ -109,6 +124,20 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
         />
       </div>
 
+      {solutions && (
+        <ol data-testid="solutions" className="mx-auto grid w-full max-w-md gap-1 rounded-xl border border-amber-300/50 p-3">
+          {view.solutions?.map((card, index) => (
+            <li key={card.id} className="flex justify-between gap-3">
+              <span>
+                {index + 1}. {card.name}
+              </span>
+              <strong>{formatValue(card.value!, view.set.unit)}</strong>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="bq-actionbar -mx-3 mt-auto grid gap-2 px-3 py-2">
       {(view.phase === "noLives" || view.phase === "categoryDone" || view.phase === "revealed") && (
         <div className="flex flex-wrap items-center justify-center gap-3">
           {view.phase === "noLives" && (
@@ -131,22 +160,8 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
         </div>
       )}
 
-      <Players view={view}>
-        {(playerId) =>
-          playing && (
-            <div className="mt-1 flex justify-center gap-1">
-              <button type="button" aria-label="Leben abziehen" className={`${button} !px-3 !py-0`} disabled={busy} onClick={() => act({ type: "lives", playerId, delta: -1 })}>
-                −
-              </button>
-              <button type="button" aria-label="Leben geben" className={`${button} !px-3 !py-0`} disabled={busy} onClick={() => act({ type: "lives", playerId, delta: 1 })}>
-                +
-              </button>
-            </div>
-          )
-        }
-      </Players>
 
-      <div className="relative z-40 flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <button type="button" className={button} disabled={!chosen} onClick={() => setSelected("")}>
           Auswahl abbrechen
         </button>
@@ -179,19 +194,8 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
           Spiel beenden
         </button>
       </div>
+      </div>
 
-      {solutions && (
-        <ol data-testid="solutions" className="mx-auto grid w-full max-w-md gap-1 rounded-xl border border-amber-300/50 p-3">
-          {view.solutions?.map((card, index) => (
-            <li key={card.id} className="flex justify-between gap-3">
-              <span>
-                {index + 1}. {card.name}
-              </span>
-              <strong>{formatValue(card.value!, view.set.unit)}</strong>
-            </li>
-          ))}
-        </ol>
-      )}
 
     </div>
   );

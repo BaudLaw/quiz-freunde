@@ -279,7 +279,7 @@ setLeaderboard(data.leaderboard || []);
   }
 
   return (
-    <main className="h-dvh overflow-hidden bg-[#020617] text-white flex justify-center p-4">
+    <main data-accent="jeopardy" className="bq h-dvh overflow-hidden bg-slate-950 text-white flex justify-center p-4">
       {!hasJoined ? (
         <div className="w-full max-w-md overflow-y-auto">
           <div className="flex min-h-full flex-col justify-center gap-4">

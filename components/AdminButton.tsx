@@ -45,9 +45,9 @@ function getButtonStyle(
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 40,
-    padding: "10px 14px",
-    borderRadius: 12,
+    minHeight: 38,
+    padding: "8px 14px",
+    borderRadius: 10,
     border: "1px solid rgba(148, 163, 184, 0.32)",
     color: "#f8fafc",
     textDecoration: "none",
@@ -60,9 +60,9 @@ function getButtonStyle(
   if (variant === "primary") {
     return {
       ...base,
-      background: "linear-gradient(135deg, #0369a1, #0ea5e9)",
-      border: "1px solid rgba(125, 211, 252, 0.55)",
-      boxShadow: "0 14px 30px rgba(14, 165, 233, 0.22)",
+      background: "var(--color-cyan-400, #38d9f5)",
+      border: "1px solid transparent",
+      color: "#06121f",
     };
   }
 
@@ -80,13 +80,13 @@ function getButtonStyle(
       ...base,
       background: "transparent",
       border: "1px solid rgba(148, 163, 184, 0.28)",
-      color: "#bae6fd",
+      color: "var(--color-cyan-300, #8ae8fa)",
     };
   }
 
   return {
     ...base,
-    background: "rgba(15, 23, 42, 0.78)",
-    color: "#e0f2fe",
+    background: "#1c2738",
+    color: "#f4f7fc",
   };
 }
