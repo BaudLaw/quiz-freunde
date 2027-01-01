@@ -1,7 +1,4 @@
-import { MODES, TILE_COUNT } from "@/lib/tv/modes";
-
-const tile =
-  "flex min-h-0 items-center justify-center rounded-[clamp(0.8rem,1.6vw,1.8rem)] border-2 p-3 text-center font-black leading-tight text-[clamp(1.05rem,2.3vw,2.75rem)] backdrop-blur-sm";
+import { MODES, TILES } from "@/lib/tv/modes";
 
 // Alle Spielmodi auf einen Blick, ohne Scrollen. Ohne onSelect nur zum Zeigen.
 export default function ModeGrid({
@@ -10,33 +7,31 @@ export default function ModeGrid({
   onSelect?: (mode: (typeof MODES)[number]) => void;
 }) {
   return (
-    <div className="grid h-[66%] w-[92%] grid-cols-2 grid-rows-3 gap-[clamp(0.6rem,1.8vw,2rem)] landscape:h-[50vh] landscape:w-[min(72%,78rem)] landscape:grid-cols-3 landscape:grid-rows-2">
-      {Array.from({ length: TILE_COUNT }, (_, index) => {
-        const mode = MODES[index];
+    <div className="grid w-[min(92vw,56vh)] grid-cols-2 gap-[clamp(0.5rem,1.9vw,2.4rem)] landscape:w-[min(85vw,146vh)] landscape:grid-cols-3">
+      {TILES.map((tile) => {
+        const mode = MODES.find((entry) => entry.id === tile.id);
+        const style = { "--tile-glow": tile.glow } as React.CSSProperties;
+        const image = (
+          <img src={`/tiles/${tile.id}.webp`} alt={tile.name} className="h-full w-full object-contain" />
+        );
 
-        if (!mode) {
+        if (mode && onSelect) {
           return (
-            <div key={index} className={`${tile} flex-col border-dashed border-slate-400/60 bg-[#04101f]/75 text-slate-300`}>
-              <span>Modus {index + 1}</span>
-              <span className="text-[0.4em] font-bold uppercase tracking-[0.3em] text-slate-400">Kommt bald</span>
-            </div>
+            <button key={tile.id} type="button" style={style} onClick={() => onSelect(mode)} className="mode-tile mode-tile-active">
+              {image}
+            </button>
           );
         }
 
-        const style = `${tile} quiz-glow border-cyan-300 bg-[#061427]/85 text-white`;
-
-        return onSelect ? (
-          <button
-            key={mode.id}
-            type="button"
-            onClick={() => onSelect(mode)}
-            className={`${style} cursor-pointer transition-transform hover:scale-[1.03] hover:border-cyan-300`}
-          >
-            {mode.name}
-          </button>
-        ) : (
-          <div key={mode.id} data-tile={mode.id} className={style}>
-            {mode.name}
+        return (
+          <div key={tile.id} data-tile={tile.id} style={style} className="mode-tile relative">
+            {image}
+            {/* Nur beim Host: diese Modi gibt es noch nicht. */}
+            {!mode && onSelect && (
+              <span className="absolute right-[6%] top-[7%] rounded-full bg-black/75 px-3 py-1 text-[clamp(0.55rem,0.8vw,0.9rem)] font-black uppercase tracking-widest text-white">
+                Kommt bald
+              </span>
+            )}
           </div>
         );
       })}

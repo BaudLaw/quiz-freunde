@@ -112,7 +112,8 @@ function Tv() {
       ) : (
         <div className="relative flex h-dvh items-center justify-center overflow-hidden">
           <Backdrop />
-          <div className="relative flex h-full w-full items-center justify-center landscape:pt-[14vh]">
+          <img src="/logo.png" alt="Baudiful Quizzez" className="absolute left-[2vw] top-[1.5vh] h-[11vh]" />
+          <div className="relative flex h-full w-full items-center justify-center pt-[4vh]">
             <ModeGrid />
           </div>
           {mode && <Zoomed key={mode.id} id={mode.id} name={mode.name} />}
@@ -166,10 +167,10 @@ function Zoomed({ id, name }: { id: string; name: string }) {
   return (
     <div
       data-testid="tv-zoom"
-      className="tv-zoom quiz-panel fixed z-40 flex items-center justify-center rounded-3xl border-2 border-cyan-400/60 bg-[#020617] text-center"
+      className="tv-zoom fixed z-40 flex items-center justify-center bg-[#02050f]"
       style={from}
     >
-      <span className="text-[clamp(2.5rem,9vw,10rem)] font-black leading-tight text-cyan-300">{name}</span>
+      <img src={`/tiles/${id}.webp`} alt={name} className="h-full w-full object-contain" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AdminLogoutButton from "@/components/AdminLogoutButton";
 import { api } from "@/lib/client/api";
 import { sendTv, type TvResponse } from "@/lib/tv/client";
 import { MODES } from "@/lib/tv/modes";
@@ -82,7 +83,8 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint?: string; o
 const TABS = ["Audio", "Anzeige", "Spiel", "Fernseher"] as const;
 
 // Das Zahnrad: Einstellungen fuer alle Spielmodi.
-export default function Settings() {
+// square: grosser Knopf der Startseite; dort ist auch der Logout im Zahnrad.
+export default function Settings({ square = false }: { square?: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<TvState>(DEFAULT_TV);
   const [connected, setConnected] = useState(false);
@@ -135,9 +137,13 @@ export default function Settings() {
         aria-label="Einstellungen"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="min-h-[38px] cursor-pointer rounded-full border border-slate-400/35 bg-slate-900/70 px-3 text-lg leading-none"
+        className={
+          square
+            ? "flex h-[clamp(2.6rem,7vh,4.5rem)] w-[clamp(2.6rem,7vh,4.5rem)] cursor-pointer items-center justify-center rounded-2xl border-2 border-cyan-400/70 bg-[#061427]/80 text-[clamp(1.4rem,4vh,2.6rem)] leading-none text-white hover:border-cyan-300"
+            : "min-h-[38px] cursor-pointer rounded-full border border-slate-400/35 bg-slate-900/70 px-3 text-lg leading-none"
+        }
       >
-        ⚙️
+        {square ? "⚙\uFE0E" : "⚙️"}
       </button>
 
       {open && (
@@ -262,6 +268,11 @@ export default function Settings() {
                 </button>
               </div>
             </section>
+          )}
+          {square && (
+            <div className="flex justify-end border-t border-slate-600 pt-3">
+              <AdminLogoutButton />
+            </div>
           )}
         </div>
       )}
