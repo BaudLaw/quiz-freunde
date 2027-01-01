@@ -135,3 +135,26 @@ body {
     transform: scaleY(1);
   }
 }
+
+/* Higher or Lower: Zeitstrahl und Karten. Alle 11 passen ohne Scrollen. */
+.hl-line { background: linear-gradient(90deg, #6366f1, #06b6d4, #22c55e, #eab308, #f97316); }
+.hl-slot { flex: 1 1 0; max-width: 13vw; aspect-ratio: 1 / 2; max-height: 100%; animation: hl-in 0.5s ease-out; }
+.hl-gap { width: clamp(20px, 1.9vw, 38px); height: clamp(20px, 1.9vw, 38px); font-size: clamp(14px, 1.4vw, 28px); }
+.hl-open { width: 17vw; max-width: 15rem; height: calc(50% - 0.6vw); min-height: 5rem; }
+.hl-open-row { max-width: calc(5 * min(17vw, 15rem) + 4 * 0.8vw + 8px); }
+.hl-name { font-size: clamp(0.65rem, 1.05vw, 1.25rem); overflow-wrap: anywhere; }
+.hl-value { font-size: clamp(0.7rem, 1.1vw, 1.35rem); overflow-wrap: anywhere; }
+.hl-lost { animation: hl-heart 0.9s ease-out; }
+.hl-wrong-card { animation: hl-red 1.6s ease-out; }
+.hl-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 40; animation: hl-vignette 1.4s ease-out forwards; }
+@keyframes hl-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hl-heart { 0% { transform: scale(2.2); color: #f43f5e; } 100% { transform: scale(1); } }
+@keyframes hl-red { 0%, 60% { background: #b91c1c; border-color: #fca5a5; } }
+@keyframes hl-vignette {
+  0% { box-shadow: inset 0 0 0 0 var(--hl-color); opacity: 0; }
+  30% { box-shadow: inset 0 0 18vw 4vw var(--hl-color); opacity: 1; }
+  100% { box-shadow: inset 0 0 24vw 6vw var(--hl-color); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-slot, .hl-lost, .hl-wrong-card { animation: none; }
+}
