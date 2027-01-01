@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Board, { Players } from "@/components/higherLower/Board";
-import Results, { CategoryPoints } from "@/components/higherLower/Results";
+import { CategoryPoints } from "@/components/higherLower/Results";
+import HostEnd from "@/components/HostEnd";
 import { useCountdown, useGame } from "@/components/higherLower/useGame";
 import { api } from "@/lib/client/api";
-import { formatValue, type HlAction } from "@/lib/higherLower/engine";
+import { finalRanking, formatValue, type HlAction } from "@/lib/higherLower/engine";
 import type { HlView } from "@/lib/higherLower/view";
 
 const button =
@@ -48,6 +49,23 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
           Zurück
         </button>
       </div>
+    );
+  }
+
+  if (view.phase === "finished") {
+    return (
+      <HostEnd
+        rows={finalRanking(view.players)}
+        onNewGame={onLeave}
+      >
+        <button type="button" className={button} disabled={busy || !view.canUndo} onClick={() => act({ type: "undo" })}>
+          Rückgängig
+        </button>
+        <a className={button} href={`/higher-lower/display/${code}`} target="_blank" rel="noreferrer">
+          Display öffnen
+        </a>
+        {message && <p className="w-full text-center text-rose-300">{message}</p>}
+      </HostEnd>
     );
   }
 
@@ -161,7 +179,7 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
         <button
           type="button"
           className={`${button} border-rose-700`}
-          disabled={busy || view.phase === "finished"}
+          disabled={busy}
           onClick={() => window.confirm("Spiel wirklich beenden?") && act({ type: "end" })}
         >
           Spiel beenden
@@ -181,21 +199,6 @@ export default function Game({ code, onLeave }: { code: string; onLeave: () => v
         </ol>
       )}
 
-      {view.phase === "finished" && (
-        <Results view={view}>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" className={button} disabled={busy || !view.canUndo} onClick={() => act({ type: "undo" })}>
-              Rückgängig
-            </button>
-            <a className={button} href={`/higher-lower/display/${code}`} target="_blank" rel="noreferrer">
-              Display öffnen
-            </a>
-            <button type="button" className={button} onClick={onLeave}>
-              Zur Übersicht
-            </button>
-          </div>
-        </Results>
-      )}
     </div>
   );
 }

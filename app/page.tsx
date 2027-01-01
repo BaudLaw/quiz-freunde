@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Nach einem Wechsel innerhalb der Seite nicht erneut das Startbild zeigen.
 let openedBefore = false;
@@ -10,6 +10,13 @@ const ease = "duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:tra
 
 export default function Home() {
   const [open, setOpen] = useState(openedBefore);
+
+  // "/#modi" fuehrt ohne Startbild direkt zu den Spielmodi.
+  useEffect(() => {
+    if (window.location.hash !== "#modi") return;
+    openedBefore = true;
+    Promise.resolve().then(() => setOpen(true));
+  }, []);
 
   function reveal() {
     openedBefore = true;
