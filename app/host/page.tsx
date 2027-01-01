@@ -713,421 +713,27 @@ async function resetGame() {
         ) &&
         (!!activeQuestion?.audio_url || isVideoUrl(activeQuestion?.image_url));
 
-return (
-  <AdminLayout
-    title="Jeopardy"
-    subtitle="Board-konforme Quiz-Sets starten und Spielräume erzeugen."
-  >
-    <TvSync mode="jeopardy" code={restored ? roomCode : null} />
-    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[1.4fr_0.6fr]">
-      <div className="space-y-6">
-
-        {roomCode && (
-          <div className="quiz-panel rounded-3xl p-6 space-y-6">
-            <div className="grid grid-cols-4 gap-2">
-              <button
-                onClick={() => setGameState("lobby")}
-                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
-                  room?.game_state === "lobby"
-                    ? "bg-white text-black font-bold"
-                    : "bg-slate-800"
-                }`}
-              >
-                Lobby
-              </button>
-
-              <button
-                onClick={async () => {
-                  const { error } = await openHostedBoard(roomCode);
-
-                  if (error) {
-                    alert("Quizwand konnte nicht geÃ¶ffnet werden: " + error.message);
-                    return;
-                  }
-
-                  await loadRoomData();
-                }}
-                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
-                  room?.game_state === "board"
-                    ? "bg-white text-black font-bold"
-                    : "bg-slate-800"
-                }`}
-              >
-                Quizwand
-              </button>
-
-              <button
-                onClick={showSolution}
-                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
-                  room?.game_state === "solution"
-                    ? "bg-white text-black font-bold"
-                    : "bg-slate-800"
-                }`}
-              >
-                Lösung
-              </button>
-
-              <button
-                onClick={() => setGameState("finished")}
-                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
-                  room?.game_state === "finished"
-                    ? "bg-cyan-500 text-black font-bold"
-                    : "bg-slate-800"
-                }`}
-              >
-                Ende
-              </button>
-
-              <button
-              onClick={resetGame}
-              className="col-span-4 bg-red-700 rounded-2xl p-4 text-xl font-black"
-            >
-              Spiel zurücksetzen
-            </button>
-            </div>
-
-            
-
-            {room?.game_state === "finished" && (
-              <NextRound
-                quizSets={savedQuizSets}
-                playedTitle={room.title}
-                onStart={startNextRound}
-              />
-            )}
-
-            {room?.game_state === "board" && (
-              <HostBoard
-                roomCode={roomCode}
-                questions={boardQuestions}
-                onSelected={loadRoomData}
-              />
-            )}
-
-            <div className="bg-slate-800 rounded-2xl p-4 space-y-2">
-              <p className="text-sm text-slate-400">
-                Aktive Frage
-              </p>
-
-              <p className="text-2xl font-bold">
-                {activeQuestion?.question || "Keine aktive Frage"}
-              </p>
-
-              <p className="text-sm text-slate-400">
-                {activeQuestion?.category} | {activeQuestion?.points} Punkte
-                {activeQuestion?.is_jackpot && room?.game_state !== "board" && (
-                  <span className="ml-2 rounded bg-amber-400 px-2 py-1 font-black text-black">
-                    Jackpot: {questionValue(activeQuestion)}
-                  </span>
-                )}
-              </p>
-
-              {activeQuestion?.solution && (
-                <div className="rounded-xl border border-green-500/40 bg-slate-900/80 p-3">
-                  <p className="text-sm text-slate-400">
-                    Lösung
-                  </p>
-
-                  <p className="text-lg font-black text-green-400">
-                    {activeQuestion.solution}
-                  </p>
-                </div>
-              )}
-
-              {activeQuestion?.accepted_answers && (
-                <div className="rounded-xl border border-cyan-400/40 bg-slate-900/80 p-3">
-                  <p className="text-sm text-white/50">
-                    Alternative Antworten
-                  </p>
-
-                  <p className="text-white">
-                    {activeQuestion.accepted_answers}
-                  </p>
-                </div>
-              )}
-
-              {splitAnswerOptions(activeQuestion?.answer_options).length > 0 && (
-                <div className="rounded-xl border border-yellow-400/40 bg-slate-900/80 p-3">
-                  <p className="text-sm text-white/50">Antwortmöglichkeiten</p>
-
-                  {splitAnswerOptions(activeQuestion?.answer_options).map(
-                    (option, index) => (
-                      <p key={index} className="text-white">
-                        {String.fromCharCode(65 + index)}: {option}
-                      </p>
-                    )
-                  )}
-                </div>
-              )}
-
-              {activeQuestion?.host_notes && (
-                <div className="rounded-xl border border-purple-400/40 bg-slate-900/80 p-3">
-                  <p className="text-sm text-white/50">
-                    Moderator Notizen
-                  </p>
-
-                  <p className="text-white">
-                    {activeQuestion.host_notes}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {hasOptions && (
-              <button
-                onClick={async () => {
-                  const { error } = await showHostedOptions(
-                    roomCode,
-                    !optionsVisible
-                  );
-
-                  if (error) {
-                    alert("Befehl fehlgeschlagen: " + error.message);
-                    return;
-                  }
-
-                  await loadRoomData();
-                }}
-                className="w-full bg-yellow-500 text-black rounded-2xl p-4 text-xl font-black"
-              >
-                {optionsVisible ? "Antworten verstecken" : "Antworten zeigen"}
-              </button>
-            )}
-
-            {hasMedia && (
-              <div className="bg-slate-800 rounded-2xl p-4 space-y-3">
-                <p className="text-xl font-bold">
-                  {room?.game_state === "solution"
-                    ? "Lösungston"
-                    : isVideoUrl(activeQuestion?.image_url)
-                      ? "Video"
-                      : "Audio"}
-                </p>
-                <div className="grid grid-cols-3 gap-4">
-                  {(
-                    [
-                      ["play", "▶ Abspielen"],
-                      ["pause", "⏸ Pause"],
-                      ["restart", "↺ Von vorne"],
-                    ] as const
-                  ).map(([command, label]) => (
-                    <button
-                      key={command}
-                      onClick={async () => {
-                        const { error } = await controlHostedMedia(
-                          roomCode,
-                          command
-                        );
-
-                        if (error) {
-                          alert("Befehl fehlgeschlagen: " + error.message);
-                        }
-                      }}
-                      className="bg-cyan-600 rounded-2xl p-4 text-xl font-black"
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <button
-                onClick={markCorrect}
-                className="bg-green-600 rounded-2xl px-2 py-6 text-xl font-black"
-              >
-                Richtig
-              </button>
-
-              <button
-                onClick={markWrong}
-                className="bg-red-600 rounded-2xl px-2 py-6 text-xl font-black"
-              >
-                Falsch
-              </button>
-
-              {/* Wenn niemand die Antwort weiss: aufloesen ohne Punkte. */}
-              <button
-                onClick={showSolution}
-                className="bg-cyan-600 rounded-2xl px-2 py-6 text-xl font-black"
-              >
-                Auflösung
-              </button>
-
-              <button
-                onClick={async () => {
-                const { error } = await startHostedTimer(roomCode);
-
-                if (error) {
-                  alert("Timer konnte nicht gestartet werden: " + error.message);
-                  return;
-                }
-
-                await loadRoomData();
-                }}
-                className="bg-orange-500 rounded-2xl px-2 py-6 text-xl font-black"
-              >
-                Timer starten
-              </button>
-            </div>
-
-            
-
-            <div className="bg-slate-800 rounded-2xl p-4">
-              <p className="text-xl font-bold mb-4">
-                Buzz-Reihenfolge
-              </p>
-
-              {buzzes.length === 0 && (
-                <p className="text-slate-400">
-                  Noch keine Buzzes
-                </p>
-              )}
-
-              <div className="space-y-2">
-                {buzzes.map((buzz: any, index) => (
-                  <button
-                    key={buzz.id || buzz.tempId}
-                    onClick={async () => {
-                      const { error } = await assignHostedBuzzAnswer(
-                        roomCode,
-                        buzz.player_name
-                      );
-
-                      if (error) {
-                        alert(
-                          "Antwortrecht konnte nicht gesetzt werden: " +
-                            error.message
-                        );
-                        return;
-                      }
-
-                      await loadRoomData();
-                    }}
-                    className="w-full bg-slate-900 rounded-xl p-3 flex justify-between"
-                  >
-                    <span>
-                      {index + 1}. {buzz.player_name}
-                      {teamOf(players, buzz.player_name) &&
-                        ` (${teamOf(players, buzz.player_name)?.name})`}
-                    </span>
-
-                    <span>
-                      Antwortrecht geben
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {players.length > 1 && (
-              <TeamSetup
-                roomCode={roomCode}
-                players={players}
-                onSaved={loadRoomData}
-              />
-            )}
-
-            <div className="space-y-2">
-              <p className="text-xl font-bold">
-                Spieler am Zug
-              </p>
-
-              {players.map((player: any) => (
-                <button
-                  key={player.id || player.tempId}
-                  onClick={() => setTurnPlayer(player.player_name)}
-                  className={`w-full rounded-xl p-4 text-left ${
-                    room?.turn_player === player.player_name
-                      ? "bg-white text-black"
-                      : "bg-slate-800"
-                  }`}
-                >
-                  {player.player_name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-6">
-        <div className="quiz-panel rounded-3xl p-6 space-y-4">
-          <p className="text-sm uppercase tracking-widest text-slate-400">
-            Raumcode
-          </p>
-
-          <p className="text-5xl font-black tracking-widest">
-            {roomCode || "-"}
-          </p>
-
-          {roomCode && (
-            <div className="bg-white p-4 rounded-3xl w-fit mx-auto">
-              <QRCode
-                value={`${window.location.origin}/join?room=${roomCode}`}
-                size={180}
-              />
-            </div>
-          )}
-
-          <p className="text-sm text-slate-400">
-            Status: {room?.game_state || "-"}
-          </p>
-        </div>
-
-        <div className="quiz-panel rounded-3xl p-6 space-y-4">
-          <p className="text-2xl font-bold">
-            Rangliste
-          </p>
-
-          {hasTeams(leaderboard) &&
-            teamGroups(leaderboard)
-              .filter((group) => group.team)
-              .sort((a, b) => b.score - a.score)
-              .map((group) => (
-                <div
-                  key={group.team!.id}
-                  className={`flex justify-between rounded-xl p-3 font-black ${group.team!.solid}`}
-                >
-                  <span>Team {group.team!.name}</span>
-                  <span>{group.score}</span>
-                </div>
-              ))}
-
-          {leaderboard.map((player: any, index) => (
-            <div
-              key={player.id || player.tempId}
-              className="flex justify-between bg-slate-800 rounded-xl p-3"
-            >
-              <span>
-                {index + 1}. {player.player_name}
-              </span>
-
-              <span className="font-bold">
-                {player.score}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="quiz-panel rounded-3xl p-6 space-y-4">
-          <p className="text-2xl font-bold">
+// Beide Karten erscheinen vor dem Spiel offen, waehrend des Spiels eingeklappt.
+  const newGameCard = (
+        <div className="bq-panel p-4 space-y-3">
+          <p className="text-lg font-bold">
             Neues Spiel
           </p>
 
+          {roomCode && (
           <button
             onClick={() => setShowQuizList(!showQuizList)}
             className="w-full bg-green-600 rounded-xl p-4 font-bold"
           >
             Neues Spiel hosten
           </button>
+          )}
 
-          {showQuizList &&
+          {(showQuizList || !roomCode) &&
 savedQuizSets.map((quiz: any) => (
   <div
     key={quiz.id || quiz.tempId}
-    className="bg-slate-800 rounded-2xl p-4 flex justify-between items-start gap-3"
+    className="bq-panel p-3 flex justify-between items-start gap-3"
   >
     <div className="space-y-2">
       <p className="font-bold">{quiz.title}</p>
@@ -1181,9 +787,109 @@ savedQuizSets.map((quiz: any) => (
   </div>
 ))}
 </div>
+  );
 
+  const csvCard = (
+        <div className="bq-panel p-4 space-y-3">
+          <p className="text-lg font-bold">
+            CSV Import
+          </p>
+
+          <input
+            className="w-full rounded-xl bg-slate-800 p-4"
+            placeholder="Quiz Titel"
+            value={quizTitle}
+            onChange={(e) => setQuizTitle(e.target.value)}
+          />
+
+          <input
+            type="file"
+            accept=".csv"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+
+              if (file) {
+                setCsvFile(file);
+              }
+            }}
+            className="w-full rounded-xl bg-slate-800 p-4"
+          />
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const file =
+              e.target.files?.[0];
+
+              if (file) {
+              setImageFile(file);
+              }
+            }}
+            className="w-full rounded-xl bg-slate-800 p-4"
+          />
+
+          <input
+            type="file"
+            accept="audio/*"
+            onChange={(e) => {
+              const file =
+              e.target.files?.[0];
+
+              if (file) {
+              setAudioFile(file);
+              }
+            }}
+            className="w-full rounded-xl bg-slate-800 p-4"
+          />
+
+          <input
+            type="file"
+            accept=".zip"
+            onChange={(e) => {
+              const file =
+              e.target.files?.[0];
+
+              if (file) {
+              setZipFile(file);
+              }
+            }}
+            className="w-full rounded-xl bg-slate-800 p-4"
+          />
+
+          <button
+            onClick={importCsvQuiz}
+            className="w-full bg-blue-600 rounded-xl p-4 font-bold"
+          >
+            CSV importieren
+          </button>
+
+          <button
+            onClick={processZipImport}
+            className="w-full bg-purple-600 rounded-xl p-4 font-bold"
+          >
+            ZIP Quiz importieren
+          </button>
+
+          <a
+            href="/quiz_template.csv"
+            download
+            className="w-full block text-center bg-slate-700 rounded-xl px-6 py-4 font-semibold"
+          >
+            CSV Vorlage herunterladen
+          </a>
+        </div>
+  );
+
+return (
+  <AdminLayout
+    title="Jeopardy"
+    subtitle={roomCode ? `Raum ${roomCode}` : "Quiz-Set wählen und Spiel hosten."}
+  >
+    <TvSync mode="jeopardy" code={restored ? roomCode : null} />
+    <div className="mx-auto grid w-full gap-3">
         {editingQuiz && (
-          <div className="quiz-panel rounded-3xl p-6 space-y-4">
+          <div className="bq-panel p-4 space-y-3">
 
             <p className="text-3xl font-black">
               {editingQuiz.title}
@@ -1191,7 +897,7 @@ savedQuizSets.map((quiz: any) => (
 
             <button
               onClick={saveQuizEditor}
-              className="bg-green-600 rounded-2xl px-6 py-4 font-black"
+              className="bg-green-600 rounded-xl px-6 py-4 font-black"
             >
               Änderungen speichern
             </button>
@@ -1201,7 +907,7 @@ savedQuizSets.map((quiz: any) => (
                 setEditingQuiz(null);
                 setEditingQuestions([]);
               }}
-              className="bg-slate-700 rounded-2xl px-6 py-4 font-black"
+              className="bg-slate-700 rounded-xl px-6 py-4 font-black"
             >
               Editor schliessen
             </button>
@@ -1210,7 +916,7 @@ savedQuizSets.map((quiz: any) => (
               (question: any, index) => (
             <div
               key={question.id || question.tempId}
-              className="bg-slate-800 rounded-2xl p-4 space-y-3"
+              className="bq-panel p-3 space-y-3"
             >
 
             <input
@@ -1375,103 +1081,409 @@ savedQuizSets.map((quiz: any) => (
                   },
                 ]);
               }}
-              className="bg-blue-600 rounded-2xl px-6 py-4 font-black"
+              className="bg-blue-600 rounded-xl px-6 py-4 font-black"
             >
               Neue Frage hinzufügen
             </button>
           </div>
         )}
 
-        <div className="quiz-panel rounded-3xl p-6 space-y-4">
-          <p className="text-2xl font-bold">
-            CSV Import
+      {roomCode ? (
+        <>
+          <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-3">
+            <div className="grid grid-cols-4 gap-2">
+              <button
+                onClick={() => setGameState("lobby")}
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
+                  room?.game_state === "lobby"
+                    ? "bg-white text-black font-bold"
+                    : "bg-slate-800"
+                }`}
+              >
+                Lobby
+              </button>
+
+              <button
+                onClick={async () => {
+                  const { error } = await openHostedBoard(roomCode);
+
+                  if (error) {
+                    alert("Quizwand konnte nicht geÃ¶ffnet werden: " + error.message);
+                    return;
+                  }
+
+                  await loadRoomData();
+                }}
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
+                  room?.game_state === "board"
+                    ? "bg-white text-black font-bold"
+                    : "bg-slate-800"
+                }`}
+              >
+                Quizwand
+              </button>
+
+              <button
+                onClick={showSolution}
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
+                  room?.game_state === "solution"
+                    ? "bg-white text-black font-bold"
+                    : "bg-slate-800"
+                }`}
+              >
+                Lösung
+              </button>
+
+              <button
+                onClick={() => setGameState("finished")}
+                className={`rounded-xl px-1 py-3 text-sm sm:text-base ${
+                  room?.game_state === "finished"
+                    ? "bg-cyan-500 text-black font-bold"
+                    : "bg-slate-800"
+                }`}
+              >
+                Ende
+              </button>
+
+            </div>
+            {room?.game_state === "finished" && (
+              <NextRound
+                quizSets={savedQuizSets}
+                playedTitle={room.title}
+                onStart={startNextRound}
+              />
+            )}
+            {room?.game_state === "board" && (
+              <HostBoard
+                roomCode={roomCode}
+                questions={boardQuestions}
+                onSelected={loadRoomData}
+              />
+            )}
+            <div className="bq-panel p-3 space-y-2">
+              <p className="text-sm text-slate-400">
+                Aktive Frage
+              </p>
+
+              <p className="text-lg font-bold">
+                {activeQuestion?.question || "Keine aktive Frage"}
+              </p>
+
+              <p className="text-sm text-slate-400">
+                {activeQuestion?.category} | {activeQuestion?.points} Punkte
+                {activeQuestion?.is_jackpot && room?.game_state !== "board" && (
+                  <span className="ml-2 rounded bg-amber-400 px-2 py-1 font-black text-black">
+                    Jackpot: {questionValue(activeQuestion)}
+                  </span>
+                )}
+              </p>
+
+              {activeQuestion?.solution && (
+                <div className="rounded-xl border border-green-500/40 bg-slate-900/80 p-3">
+                  <p className="text-sm text-slate-400">
+                    Lösung
+                  </p>
+
+                  <p className="text-lg font-black text-green-400">
+                    {activeQuestion.solution}
+                  </p>
+                </div>
+              )}
+
+              {activeQuestion?.accepted_answers && (
+                <div className="rounded-xl border border-cyan-400/40 bg-slate-900/80 p-3">
+                  <p className="text-sm text-white/50">
+                    Alternative Antworten
+                  </p>
+
+                  <p className="text-white">
+                    {activeQuestion.accepted_answers}
+                  </p>
+                </div>
+              )}
+
+              {splitAnswerOptions(activeQuestion?.answer_options).length > 0 && (
+                <div className="rounded-xl border border-yellow-400/40 bg-slate-900/80 p-3">
+                  <p className="text-sm text-white/50">Antwortmöglichkeiten</p>
+
+                  {splitAnswerOptions(activeQuestion?.answer_options).map(
+                    (option, index) => (
+                      <p key={index} className="text-white">
+                        {String.fromCharCode(65 + index)}: {option}
+                      </p>
+                    )
+                  )}
+                </div>
+              )}
+
+              {activeQuestion?.host_notes && (
+                <div className="rounded-xl border border-purple-400/40 bg-slate-900/80 p-3">
+                  <p className="text-sm text-white/50">
+                    Moderator Notizen
+                  </p>
+
+                  <p className="text-white">
+                    {activeQuestion.host_notes}
+                  </p>
+                </div>
+              )}
+            </div>
+            {hasOptions && (
+              <button
+                onClick={async () => {
+                  const { error } = await showHostedOptions(
+                    roomCode,
+                    !optionsVisible
+                  );
+
+                  if (error) {
+                    alert("Befehl fehlgeschlagen: " + error.message);
+                    return;
+                  }
+
+                  await loadRoomData();
+                }}
+                className="w-full bg-yellow-500 text-black rounded-xl p-3 text-base font-black"
+              >
+                {optionsVisible ? "Antworten verstecken" : "Antworten zeigen"}
+              </button>
+            )}
+            {hasMedia && (
+              <div className="bq-panel p-3 space-y-3">
+                <p className="text-base font-bold">
+                  {room?.game_state === "solution"
+                    ? "Lösungston"
+                    : isVideoUrl(activeQuestion?.image_url)
+                      ? "Video"
+                      : "Audio"}
+                </p>
+                <div className="grid grid-cols-3 gap-4">
+                  {(
+                    [
+                      ["play", "▶ Abspielen"],
+                      ["pause", "⏸ Pause"],
+                      ["restart", "↺ Von vorne"],
+                    ] as const
+                  ).map(([command, label]) => (
+                    <button
+                      key={command}
+                      onClick={async () => {
+                        const { error } = await controlHostedMedia(
+                          roomCode,
+                          command
+                        );
+
+                        if (error) {
+                          alert("Befehl fehlgeschlagen: " + error.message);
+                        }
+                      }}
+                      className="bg-cyan-600 rounded-xl p-3 text-base font-black"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            </div>
+            <div className="min-w-0 space-y-3">
+            <div className="bq-panel p-3">
+              <p className="text-base font-bold mb-2">
+                Buzz-Reihenfolge
+              </p>
+
+              {buzzes.length === 0 && (
+                <p className="text-slate-400">
+                  Noch keine Buzzes
+                </p>
+              )}
+
+              <div className="space-y-2">
+                {buzzes.map((buzz: any, index) => (
+                  <button
+                    key={buzz.id || buzz.tempId}
+                    onClick={async () => {
+                      const { error } = await assignHostedBuzzAnswer(
+                        roomCode,
+                        buzz.player_name
+                      );
+
+                      if (error) {
+                        alert(
+                          "Antwortrecht konnte nicht gesetzt werden: " +
+                            error.message
+                        );
+                        return;
+                      }
+
+                      await loadRoomData();
+                    }}
+                    className="w-full bg-slate-900 rounded-xl p-3 flex justify-between"
+                  >
+                    <span>
+                      {index + 1}. {buzz.player_name}
+                      {teamOf(players, buzz.player_name) &&
+                        ` (${teamOf(players, buzz.player_name)?.name})`}
+                    </span>
+
+                    <span>
+                      Antwortrecht geben
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="bq-panel p-3 space-y-1">
+              <p className="text-base font-bold">
+                Spieler am Zug
+              </p>
+
+              {players.map((player: any) => (
+                <button
+                  key={player.id || player.tempId}
+                  onClick={() => setTurnPlayer(player.player_name)}
+                  className={`w-full rounded-lg px-3 py-2 text-left ${
+                    room?.turn_player === player.player_name
+                      ? "bg-white text-black"
+                      : "bg-slate-800"
+                  }`}
+                >
+                  {player.player_name}
+                </button>
+              ))}
+            </div>
+        <div className="bq-panel p-4 space-y-3">
+          <p className="text-lg font-bold">
+            Rangliste
           </p>
 
-          <input
-            className="w-full rounded-xl bg-slate-800 p-4"
-            placeholder="Quiz Titel"
-            value={quizTitle}
-            onChange={(e) => setQuizTitle(e.target.value)}
-          />
+          {hasTeams(leaderboard) &&
+            teamGroups(leaderboard)
+              .filter((group) => group.team)
+              .sort((a, b) => b.score - a.score)
+              .map((group) => (
+                <div
+                  key={group.team!.id}
+                  className={`flex justify-between rounded-xl p-3 font-black ${group.team!.solid}`}
+                >
+                  <span>Team {group.team!.name}</span>
+                  <span>{group.score}</span>
+                </div>
+              ))}
 
-          <input
-            type="file"
-            accept=".csv"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
+          {leaderboard.map((player: any, index) => (
+            <div
+              key={player.id || player.tempId}
+              className="flex justify-between bg-slate-800 rounded-xl p-3"
+            >
+              <span>
+                {index + 1}. {player.player_name}
+              </span>
 
-              if (file) {
-                setCsvFile(file);
-              }
-            }}
-            className="w-full rounded-xl bg-slate-800 p-4"
-          />
-
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const file =
-              e.target.files?.[0];
-
-              if (file) {
-              setImageFile(file);
-              }
-            }}
-            className="w-full rounded-xl bg-slate-800 p-4"
-          />
-
-          <input
-            type="file"
-            accept="audio/*"
-            onChange={(e) => {
-              const file =
-              e.target.files?.[0];
-
-              if (file) {
-              setAudioFile(file);
-              }
-            }}
-            className="w-full rounded-xl bg-slate-800 p-4"
-          />
-
-          <input
-            type="file"
-            accept=".zip"
-            onChange={(e) => {
-              const file =
-              e.target.files?.[0];
-
-              if (file) {
-              setZipFile(file);
-              }
-            }}
-            className="w-full rounded-xl bg-slate-800 p-4"
-          />
-
-          <button
-            onClick={importCsvQuiz}
-            className="w-full bg-blue-600 rounded-xl p-4 font-bold"
-          >
-            CSV importieren
-          </button>
-
-          <button
-            onClick={processZipImport}
-            className="w-full bg-purple-600 rounded-xl p-4 font-bold"
-          >
-            ZIP Quiz importieren
-          </button>
-
-          <a
-            href="/quiz_template.csv"
-            download
-            className="w-full block text-center bg-slate-700 rounded-xl px-6 py-4 font-semibold"
-          >
-            CSV Vorlage herunterladen
-          </a>
+              <span className="font-bold">
+                {player.score}
+              </span>
+            </div>
+          ))}
         </div>
-      </div>
+            {players.length > 1 && (
+              <TeamSetup
+                roomCode={roomCode}
+                players={players}
+                onSaved={loadRoomData}
+              />
+            )}
+        <div className="bq-panel p-4 space-y-3">
+          <p className="text-sm uppercase tracking-widest text-slate-400">
+            Raumcode
+          </p>
+
+          <p className="text-3xl font-black tracking-widest">
+            {roomCode || "-"}
+          </p>
+
+          {roomCode && (
+            <div className="bg-white p-4 rounded-3xl w-fit mx-auto">
+              <QRCode
+                value={`${window.location.origin}/join?room=${roomCode}`}
+                size={150}
+              />
+            </div>
+          )}
+
+          <p className="text-sm text-slate-400">
+            Status: {room?.game_state || "-"}
+          </p>
+        </div>
+        <details className="bq-panel p-3">
+          <summary className="cursor-pointer font-bold">Neues Spiel und Zurücksetzen</summary>
+          <div className="mt-3 space-y-3">
+        {newGameCard}
+              <button
+              onClick={resetGame}
+              className="w-full bg-red-700 rounded-xl p-3 text-base font-black"
+            >
+              Spiel zurücksetzen
+            </button>
+          </div>
+        </details>
+        <details className="bq-panel p-3">
+          <summary className="cursor-pointer font-bold">CSV Import</summary>
+          <div className="mt-3 space-y-3">
+        {csvCard}
+          </div>
+        </details>
+            </div>
+          </div>
+          <div className="bq-actionbar -mx-3 px-3 py-2 lg:-mx-4 lg:px-4">
+            <div className="mx-auto grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
+              <button
+                onClick={markCorrect}
+                className="bg-green-600 rounded-xl px-2 py-3 text-lg font-black"
+              >
+                <span aria-hidden>✓ </span>Richtig
+              </button>
+
+              <button
+                onClick={markWrong}
+                className="bg-red-600 rounded-xl px-2 py-3 text-lg font-black"
+              >
+                <span aria-hidden>✗ </span>Falsch
+              </button>
+
+              {/* Wenn niemand die Antwort weiss: aufloesen ohne Punkte. */}
+              <button
+                onClick={showSolution}
+                className="bg-cyan-600 rounded-xl px-2 py-3 text-lg font-black"
+              >
+                Auflösung
+              </button>
+
+              <button
+                onClick={async () => {
+                const { error } = await startHostedTimer(roomCode);
+
+                if (error) {
+                  alert("Timer konnte nicht gestartet werden: " + error.message);
+                  return;
+                }
+
+                await loadRoomData();
+                }}
+                className="bg-orange-500 rounded-xl px-2 py-3 text-lg font-black"
+              >
+                Timer starten
+              </button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="grid items-start gap-3 lg:grid-cols-[1.4fr_1fr]">
+        {newGameCard}
+        {csvCard}
+        </div>
+      )}
     </div>
 </AdminLayout>
 );

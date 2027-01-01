@@ -80,6 +80,7 @@ export default function Setup({ onStart }: { onStart: (code: string) => void }) 
         </AdminCard>
       )}
 
+      <div className="grid items-start gap-3 lg:grid-cols-2">
       <AdminCard title="Spieler" description="Die Reihenfolge hier ist die Zugreihenfolge.">
         {names.map((name, index) => (
           <div key={index} style={{ display: "flex", gap: 8 }}>
@@ -116,6 +117,7 @@ export default function Setup({ onStart }: { onStart: (code: string) => void }) 
         </div>
       </AdminCard>
 
+      <div className="grid gap-3">
       <AdminCard title="Kategorien" description="In der angeklickten Reihenfolge wird gespielt.">
         {sets && sets.length === 0 && <p>Noch keine Sets vorhanden.</p>}
         <AdminButton href="/higher-lower/sets">Sets verwalten</AdminButton>
@@ -139,6 +141,7 @@ export default function Setup({ onStart }: { onStart: (code: string) => void }) 
                 Zufällig wählen
               </AdminButton>
             </div>
+            <div className="grid max-h-[34vh] gap-2 overflow-y-auto pr-1">
             {sets.map((set) => {
               const position = chosen.indexOf(set.id);
               return (
@@ -152,7 +155,7 @@ export default function Setup({ onStart }: { onStart: (code: string) => void }) 
                       )
                     }
                   />
-                  <span style={{ width: 24, fontWeight: 800, color: "#38bdf8" }}>
+                  <span style={{ width: 24, fontWeight: 800, color: "var(--color-cyan-300)" }}>
                     {position >= 0 ? `${position + 1}.` : ""}
                   </span>
                   <span>
@@ -165,6 +168,7 @@ export default function Setup({ onStart }: { onStart: (code: string) => void }) 
                 </label>
               );
             })}
+            </div>
           </>
         )}
       </AdminCard>
@@ -191,11 +195,22 @@ export default function Setup({ onStart }: { onStart: (code: string) => void }) 
             </select>
           </label>
         </div>
-        {message && <p style={{ margin: 0, color: "#fca5a5" }}>{message}</p>}
+      </AdminCard>
+      </div>
+      </div>
+
+      <div className="bq-actionbar flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
+        <div>
+          <p className="font-bold">
+            {players.length} Spieler · {chosen.length} {chosen.length === 1 ? "Kategorie" : "Kategorien"} · {lives} Leben ·
+            Timer {timer ? `${timer} s` : "aus"}
+          </p>
+          {message && <p className="text-sm text-rose-300">{message}</p>}
+        </div>
         <AdminButton variant="primary" onClick={start} disabled={busy || players.length < 2 || chosen.length === 0}>
           Spiel starten
         </AdminButton>
-      </AdminCard>
+      </div>
     </>
   );
 }

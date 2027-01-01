@@ -422,7 +422,7 @@ useEffect(() => {
 
   if (!room) {
     return (
-      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <main data-accent="jeopardy" className="bq min-h-screen bg-slate-950 text-white flex items-center justify-center">
         Laden...
       </main>
     );
@@ -437,7 +437,7 @@ useEffect(() => {
 ].sort();
 
   return (
-    <main className="h-screen overflow-hidden bg-[#020617] text-white p-4">
+    <main data-accent="jeopardy" className="bq h-screen overflow-hidden bg-slate-950 text-white p-4">
       {musicBlocked && (
         <button
           type="button"

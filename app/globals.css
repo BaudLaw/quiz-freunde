@@ -307,3 +307,97 @@ body {
   background: var(--tile-glow);
   box-shadow: 0 0 3cqw var(--tile-glow);
 }
+
+/* ---------------------------------------------------------------------------
+   Designsystem fuer Host, Verwaltung, Anzeige und Handy. Gilt nur innerhalb
+   von .bq; Startbildschirm und Modusauswahl bleiben davon unberuehrt.
+   --------------------------------------------------------------------------- */
+.bq {
+  --color-slate-950: #080d18;
+  --color-slate-900: #101827;
+  --color-slate-800: #1c2738;
+  --color-slate-700: #263244;
+  --color-slate-600: #3a4760;
+  --color-slate-400: #94a3b8;
+  --bq-field: #0b111d;
+  --bq-line: #263244;
+  color: #f4f7fc;
+}
+
+/* Akzentfarbe je Modus: ersetzt die Cyan-Toene innerhalb des Bereichs. */
+[data-accent="jeopardy"] {
+  --color-cyan-300: #8ae8fa;
+  --color-cyan-400: #38d9f5;
+  --color-cyan-500: #38d9f5;
+  --color-cyan-600: #0e7490;
+  --color-cyan-950: #082f3a;
+}
+[data-accent="higher-lower"] {
+  --color-cyan-300: #8ceec0;
+  --color-cyan-400: #48db94;
+  --color-cyan-500: #48db94;
+  --color-cyan-600: #13784a;
+  --color-cyan-950: #06301d;
+}
+[data-accent="bluff"] {
+  --color-cyan-300: #cdb5ff;
+  --color-cyan-400: #b18aff;
+  --color-cyan-500: #b18aff;
+  --color-cyan-600: #6b3fd0;
+  --color-cyan-950: #24124d;
+}
+
+/* Eine im Zahnrad gewaehlte Farbe hat am Fernseher Vorrang. */
+.tv-themed [data-accent] {
+  --color-cyan-300: inherit;
+  --color-cyan-400: inherit;
+  --color-cyan-500: inherit;
+  --color-cyan-950: inherit;
+}
+
+.bq input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+.bq select,
+.bq textarea {
+  background-color: var(--bq-field);
+  border: 1px solid var(--bq-line);
+  border-radius: 10px;
+}
+
+.bq input[type="checkbox"],
+.bq input[type="range"] {
+  accent-color: var(--color-cyan-400, #38d9f5);
+}
+
+.bq :focus-visible {
+  outline: 2px solid var(--color-cyan-400, #38d9f5);
+  outline-offset: 2px;
+}
+
+.bq-panel {
+  background: var(--color-slate-900);
+  border: 1px solid var(--bq-line);
+  border-radius: 12px;
+}
+
+/* Aeltere Verwaltungsseiten mit festen Rahmen an die Panels angleichen. */
+.bq [style*="border: 1px solid"] {
+  border-radius: 10px;
+}
+
+/* Steuerungsleiste, die immer erreichbar bleibt. */
+.bq-actionbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  background: color-mix(in srgb, #080d18 94%, transparent);
+  border-color: var(--bq-line);
+  border-top: 1px solid var(--bq-line);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bq * {
+    animation-duration: 1ms !important;
+    transition: none !important;
+  }
+}

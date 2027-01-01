@@ -73,7 +73,7 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
   const last = view.round + 1 >= view.total;
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-4 p-4">
+    <div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-[1600px] flex-col gap-3 px-3 pt-3">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-black">
@@ -91,6 +91,8 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
 
       {message && <p className="rounded-xl bg-rose-950 px-4 py-2">{message}</p>}
 
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      <div className="grid gap-3">
       {question && (
         <section className="rounded-2xl border border-slate-700 p-4">
           <p className="text-xl font-black">{question.text}</p>
@@ -140,6 +142,45 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
         </section>
       )}
 
+      </div>
+      <section className="bq-panel grid content-start gap-1 p-3">
+        <h2 className="font-black">
+          Spieler ({active.length})
+          {phase === "answer_input" && ` · ${view.answeredCount} haben geantwortet`}
+          {phase === "voting" && ` · ${view.votedCount} haben abgestimmt`}
+        </h2>
+        {view.players.map((player) => (
+          <div
+            key={player.id}
+            data-testid={`player-${player.name}`}
+            className={`flex items-center justify-between gap-3 rounded-xl border border-slate-700 px-3 py-1 ${player.removed ? "opacity-40" : ""}`}
+          >
+            <span className="font-bold">{player.name}</span>
+            <span className="flex items-center gap-3">
+              {!player.removed && phase === "answer_input" && (player.answered ? "✅ geantwortet" : "… schreibt")}
+              {!player.removed && phase === "voting" && (player.voted ? "✅ abgestimmt" : "… überlegt")}
+              <span className="text-amber-300">{player.score} P</span>
+              <button
+                type="button"
+                className={`${button} !px-3 !py-0 text-sm`}
+                disabled={busy}
+                onClick={() => {
+                  if (player.removed) act("restore", { playerId: player.id });
+                  else if (window.confirm(`${player.name} aus dem Spiel entfernen?`)) {
+                    act("remove", { playerId: player.id });
+                  }
+                }}
+              >
+                {player.removed ? "Zurückholen" : "Entfernen"}
+              </button>
+            </span>
+          </div>
+        ))}
+      </section>
+
+      </div>
+
+      <div className="bq-actionbar -mx-3 mt-auto flex flex-wrap items-center justify-center gap-3 px-3 py-2">
       <div className="flex flex-wrap items-center justify-center gap-2">
         {phase === "lobby" && (
           <button type="button" className={primary} disabled={busy || active.length < MIN_PLAYERS} onClick={() => act("start")}>
@@ -194,49 +235,15 @@ export default function HostGame({ code, onLeave }: { code: string; onLeave: () 
         </div>
       )}
 
-      <section className="grid gap-1">
-        <h2 className="font-black">
-          Spieler ({active.length})
-          {phase === "answer_input" && ` · ${view.answeredCount} haben geantwortet`}
-          {phase === "voting" && ` · ${view.votedCount} haben abgestimmt`}
-        </h2>
-        {view.players.map((player) => (
-          <div
-            key={player.id}
-            data-testid={`player-${player.name}`}
-            className={`flex items-center justify-between gap-3 rounded-xl border border-slate-700 px-3 py-1 ${player.removed ? "opacity-40" : ""}`}
-          >
-            <span className="font-bold">{player.name}</span>
-            <span className="flex items-center gap-3">
-              {!player.removed && phase === "answer_input" && (player.answered ? "✅ geantwortet" : "… schreibt")}
-              {!player.removed && phase === "voting" && (player.voted ? "✅ abgestimmt" : "… überlegt")}
-              <span className="text-amber-300">{player.score} P</span>
-              <button
-                type="button"
-                className={`${button} !px-3 !py-0 text-sm`}
-                disabled={busy}
-                onClick={() => {
-                  if (player.removed) act("restore", { playerId: player.id });
-                  else if (window.confirm(`${player.name} aus dem Spiel entfernen?`)) {
-                    act("remove", { playerId: player.id });
-                  }
-                }}
-              >
-                {player.removed ? "Zurückholen" : "Entfernen"}
-              </button>
-            </span>
-          </div>
-        ))}
-      </section>
-
       <button
         type="button"
-        className={`${button} justify-self-center border-rose-700`}
+        className={`${button} border-rose-700`}
         disabled={busy}
         onClick={() => window.confirm("Spiel wirklich beenden?") && act("finish")}
       >
         Spiel beenden
       </button>
+      </div>
     </div>
   );
 }

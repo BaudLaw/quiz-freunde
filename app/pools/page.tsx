@@ -949,7 +949,7 @@ return (
       <h2>Pools</h2>
       <div
   style={{
-    border: "1px solid gray",
+    border: "1px solid #263244",
     padding: 16,
     marginBottom: 24,
     maxWidth: 500,
@@ -966,9 +966,9 @@ return (
       width: "100%",
       padding: 10,
       marginBottom: 12,
-      background: "#111",
+      background: "#101827",
       color: "white",
-      border: "1px solid gray",
+      border: "1px solid #263244",
     }}
   />
 
@@ -980,9 +980,9 @@ return (
       width: "100%",
       padding: 10,
       marginBottom: 12,
-      background: "#111",
+      background: "#101827",
       color: "white",
-      border: "1px solid gray",
+      border: "1px solid #263244",
       minHeight: 100,
     }}
   />
@@ -1017,7 +1017,7 @@ return (
               selectedPoolId === pool.id
                 ? "2px solid white"
                 : "1px solid gray",
-            background: "black",
+            background: "#101827",
             color: "white",
             cursor: "pointer",
           }}
@@ -1030,11 +1030,11 @@ return (
 
       <div
         style={{
-          border: "1px solid gray",
+          border: "1px solid #263244",
           padding: 16,
           marginBottom: 24,
           maxWidth: 700,
-          background: "#050505",
+          background: "#101827",
         }}
 >
       <h3>Fragen filtern</h3>
@@ -1048,9 +1048,9 @@ return (
           width: "100%",
           padding: 10,
           marginBottom: 12,
-          background: "#111",
+          background: "#101827",
           color: "white",
-          border: "1px solid gray",
+          border: "1px solid #263244",
         }}
       />
 
@@ -1061,9 +1061,9 @@ return (
           width: "100%",
           padding: 10,
           marginBottom: 12,
-          background: "#111",
+          background: "#101827",
           color: "white",
-          border: "1px solid gray",
+          border: "1px solid #263244",
         }}
       >
         <option value="">Alle Schwierigkeiten</option>
@@ -1081,9 +1081,9 @@ return (
           width: "100%",
           padding: 10,
           marginBottom: 12,
-          background: "#111",
+          background: "#101827",
           color: "white",
-          border: "1px solid gray",
+          border: "1px solid #263244",
         }}
       >
         <option value="active">Nur aktive Fragen</option>
@@ -1091,7 +1091,7 @@ return (
         <option value="all">Alle Fragen</option>
       </select>
 
-      <p style={{ color: "gray", margin: 0 }}>
+      <p style={{ color: "#94a3b8", margin: 0 }}>
         Angezeigt: {filteredQuestions.length} von {questions.length}
       </p>
     </div>
@@ -1110,16 +1110,16 @@ return (
     {selectedPoolId && (
       <div
         style={{
-          border: "1px solid gray",
+          border: "1px solid #263244",
           padding: 16,
           marginBottom: 24,
           maxWidth: 700,
-          background: "#050505",
+          background: "#101827",
         }}
       >
         <h3>CSV-Import für Pool-Fragen</h3>
 
-        <p style={{ color: "gray", fontSize: 14 }}>
+        <p style={{ color: "#94a3b8", fontSize: 14 }}>
           Importiert Fragen in den aktuell ausgewählten Pool.
         </p>
 
@@ -1157,7 +1157,7 @@ return (
       {selectedPoolId && (
   <div
     style={{
-      border: "1px solid gray",
+      border: "1px solid #263244",
       padding: 16,
       marginBottom: 24,
       maxWidth: 700,
@@ -1174,9 +1174,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1187,9 +1187,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     >
       <option value={1}>Schwierigkeit 1 = 100 Punkte</option>
@@ -1207,9 +1207,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
         minHeight: 100,
       }}
     />
@@ -1223,9 +1223,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1238,9 +1238,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1248,9 +1248,9 @@ return (
     style={{
         marginBottom: 12,
         padding: 10,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
     }}
     >
     <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1279,9 +1279,9 @@ return (
   style={{
     marginBottom: 12,
     padding: 10,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1312,9 +1312,9 @@ return (
   style={{
     marginBottom: 12,
     padding: 10,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1345,9 +1345,9 @@ return (
   style={{
     marginBottom: 12,
     padding: 10,
-    background: "#111",
+    background: "#101827",
     color: "white",
-    border: "1px solid gray",
+    border: "1px solid #263244",
   }}
 >
   <label style={{ display: "block", marginBottom: 8, color: "white" }}>
@@ -1383,9 +1383,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1397,9 +1397,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
         minHeight: 80,
       }}
     />
@@ -1413,9 +1413,9 @@ return (
         width: "100%",
         padding: 10,
         marginBottom: 12,
-        background: "#111",
+        background: "#101827",
         color: "white",
-        border: "1px solid gray",
+        border: "1px solid #263244",
       }}
     />
 
@@ -1442,7 +1442,7 @@ return (
         <div
           key={question.id}
           style={{
-            border: "1px solid gray",
+            border: "1px solid #263244",
             padding: 12,
             marginBottom: 12,
           }}
@@ -1451,10 +1451,10 @@ return (
           {editingQuestionId === question.id ? (
             <div
               style={{
-                border: "1px solid #555",
+                border: "1px solid #263244",
                 padding: 12,
                 marginBottom: 12,
-                background: "#080808",
+                background: "#101827",
               }}
             >
               <h3>Frage bearbeiten</h3>
@@ -1468,9 +1468,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1481,9 +1481,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               >
                 <option value={1}>Schwierigkeit 1 = 100 Punkte</option>
@@ -1501,9 +1501,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   minHeight: 100,
                 }}
               />
@@ -1517,9 +1517,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1532,9 +1532,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1547,9 +1547,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1561,9 +1561,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   minHeight: 80,
                 }}
               />
@@ -1577,9 +1577,9 @@ return (
                   width: "100%",
                   padding: 10,
                   marginBottom: 12,
-                  background: "#111",
+                  background: "#101827",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                 }}
               />
 
@@ -1602,9 +1602,9 @@ return (
                 onClick={cancelEditQuestion}
                 style={{
                   padding: "8px 12px",
-                  background: "#222",
+                  background: "#1c2738",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   cursor: "pointer",
                 }}
               >
@@ -1629,7 +1629,7 @@ return (
                   marginTop: 12,
                   marginBottom: 12,
                   borderRadius: 8,
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   }}
               />
             )}
@@ -1652,7 +1652,7 @@ return (
             marginTop: 12,
             marginBottom: 12,
             borderRadius: 8,
-            border: "1px solid gray",
+            border: "1px solid #263244",
             }}
         />
         )}
@@ -1674,9 +1674,9 @@ return (
                 onClick={() => startEditQuestion(question)}
                 style={{
                   padding: "8px 12px",
-                  background: "#222",
+                  background: "#1c2738",
                   color: "white",
-                  border: "1px solid gray",
+                  border: "1px solid #263244",
                   cursor: "pointer",
                   marginTop: 8,
                   marginRight: 8,

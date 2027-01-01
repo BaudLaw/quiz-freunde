@@ -588,7 +588,7 @@ return (
     subtitle="Fertige Quiz-Sets prüfen, reparieren, duplizieren, umbenennen oder löschen."
   >
 
-      <p style={{ color: "gray" }}>
+      <p style={{ color: "#94a3b8" }}>
         Verwaltung der fertigen Quiz-Sets.
       </p>
 
@@ -596,8 +596,8 @@ return (
         style={{
           marginTop: 24,
           padding: 16,
-          border: "1px solid #333",
-          background: "#080808",
+          border: "1px solid #263244",
+          background: "#101827",
         }}
       >
         <h2 style={{ marginTop: 0 }}>Quiz-Set-Verwaltung</h2>
@@ -608,9 +608,9 @@ return (
           style={{
             marginBottom: 12,
             padding: "8px 10px",
-            background: "#222",
+            background: "#1c2738",
             color: "white",
-            border: "1px solid #555",
+            border: "1px solid #263244",
             cursor: "pointer",
           }}
         >
@@ -618,7 +618,7 @@ return (
         </button>
 
         {quizSetsWithCount.length === 0 ? (
-          <p style={{ color: "gray" }}>Keine Quiz-Sets vorhanden.</p>
+          <p style={{ color: "#94a3b8" }}>Keine Quiz-Sets vorhanden.</p>
         ) : (
           <div style={{ display: "grid", gap: 8 }}>
             {quizSetsWithCount.map((quizSet) => (
@@ -628,14 +628,14 @@ return (
                   display: "grid",
                   gap: 12,
                   padding: 12,
-                  border: "1px solid #333",
-                  background: "#111",
+                  border: "1px solid #263244",
+                  background: "#101827",
                 }}
               >
                 <div>
                   <strong style={{ color: "white" }}>{quizSet.title}</strong>
 
-                  <div style={{ color: "gray", fontSize: 13 }}>
+                  <div style={{ color: "#94a3b8", fontSize: 13 }}>
                     {quizSet.question_count} Fragen
                   </div>
 
@@ -707,8 +707,8 @@ return (
               key={summary.category}
               style={{
                 padding: 10,
-                border: "1px solid #333",
-                background: "#080808",
+                border: "1px solid #263244",
+                background: "#101827",
                 color: "white",
                 fontSize: 13,
               }}
@@ -750,9 +750,9 @@ return (
                   onClick={() => handleToggleQuizSetQuestions(quizSet.id)}
                   style={{
                         padding: "8px 10px",
-                        background: "#111",
+                        background: "#101827",
                         color: "white",
-                        border: "1px solid #555",
+                        border: "1px solid #263244",
                         cursor: "pointer",
                   }}
                 >
@@ -764,9 +764,9 @@ return (
                     onClick={() => handleRenameQuizSet(quizSet.id, quizSet.title)}
                     style={{
                     padding: "8px 10px",
-                    background: "#222",
+                    background: "#1c2738",
                     color: "white",
-                    border: "1px solid #555",
+                    border: "1px solid #263244",
                     cursor: "pointer",
                     }}
                 >
@@ -845,7 +845,7 @@ return (
         style={{
           padding: 10,
           border: "1px solid #335577",
-          background: "#07111f",
+          background: "#101827",
           display: "grid",
           gap: 6,
         }}
@@ -890,9 +890,9 @@ return (
       style={{
         justifySelf: "start",
         padding: "8px 10px",
-        background: "#222",
+        background: "#1c2738",
         color: "white",
-        border: "1px solid #555",
+        border: "1px solid #263244",
         cursor: "pointer",
       }}
     >
@@ -902,7 +902,7 @@ return (
 )}
 
     {quizSetQuestions.length === 0 ? (
-      <p style={{ color: "gray" }}>Keine Fragen in diesem Quiz-Set.</p>
+      <p style={{ color: "#94a3b8" }}>Keine Fragen in diesem Quiz-Set.</p>
     ) : (
       quizSetQuestions.map((question) => (
         <div
@@ -913,8 +913,8 @@ return (
             gap: 16,
             alignItems: "start",
             padding: 14,
-            border: "1px solid #333",
-            background: "#080808",
+            border: "1px solid #263244",
+            background: "#101827",
           }}
         >
           <div style={{ display: "grid", gap: 6 }}>

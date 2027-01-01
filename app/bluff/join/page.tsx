@@ -78,7 +78,7 @@ export default function BluffJoin() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#020617] p-5 text-white">
+    <main data-accent="bluff" className="bq min-h-dvh bg-slate-950 p-5 text-white">
       <div className="mx-auto grid max-w-md gap-5">
         <header className="flex items-center justify-center gap-3">
           <img src="/logo.png" alt="" className="w-16" />
