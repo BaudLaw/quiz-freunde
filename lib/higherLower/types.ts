@@ -46,7 +46,8 @@ export type HlState = {
   placed: string[];
   // Anzeigereihenfolge der uebrigen Antworten.
   open: string[];
-  phase: "playing" | "categoryDone" | "finished";
+  // noLives: alle raus, der Host entscheidet. categoryDone: Werte noch verdeckt.
+  phase: "playing" | "noLives" | "categoryDone" | "revealed" | "finished";
   // Index des Spielers am Zug, wer die Runde beginnt und die Rundennummer.
   turn: number;
   start: number;

@@ -72,6 +72,7 @@ export default function Board({
   onSelect,
   onPlace,
   wrongId = "",
+  summary,
 }: {
   view: HlView;
   selected?: string;
@@ -79,6 +80,8 @@ export default function Board({
   onSelect?: (id: string) => void;
   onPlace?: (position: number) => void;
   wrongId?: string;
+  // Nach der Aufloesung anstelle der Antwortkarten.
+  summary?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   useSlide(container, [...view.placed, ...view.open].map((card) => card.id).join() + view.placed.length);
@@ -86,6 +89,8 @@ export default function Board({
   const unit = view.set.unit;
 
   const gap = (position: number): ReactNode => {
+    // Im aufgeloesten Board gibt es nichts mehr einzufuegen.
+    if (view.phase === "revealed") return null;
     const ready = active && Boolean(selected) && Boolean(onPlace);
     const label = `Position ${position + 1}`;
     const className = `hl-gap flex shrink-0 items-center justify-center self-center rounded-full border-2 font-black ${
@@ -120,7 +125,7 @@ export default function Board({
           {gap(0)}
           {view.placed.flatMap((card, index) => [
             <div key={card.id} data-card={card.id} className="hl-slot min-w-0">
-              <Card card={card} unit={unit} className="border-cyan-400/70" />
+              <Card card={card} unit={unit} className={card.missed ? "border-dashed border-amber-400" : "border-cyan-400/70"} />
             </div>,
             gap(index + 1),
           ])}
@@ -135,6 +140,7 @@ export default function Board({
         data-testid="open-cards"
         className="hl-open-row mx-auto flex min-h-0 w-full flex-[5] flex-wrap content-center items-stretch justify-center gap-[0.8vw]"
       >
+        {view.phase === "revealed" && summary}
         {view.open.map((card) => {
           const chosen = selected === card.id;
           const body = (

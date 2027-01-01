@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Board, { Players } from "@/components/higherLower/Board";
-import Results from "@/components/higherLower/Results";
+import Results, { CategoryPoints } from "@/components/higherLower/Results";
 import { useCountdown, useGame } from "@/components/higherLower/useGame";
 import { useWakeLock } from "@/components/useWakeLock";
 import { preloadSound, Sound } from "@/lib/sound";
@@ -55,11 +55,11 @@ export default function HigherLowerDisplay() {
     if (before?.phase === phase) return;
 
     // Erst die letzte Karte zeigen, dann die Auswertung.
-    const delay = before && phase !== "playing" ? 1800 : 0;
+    const delay = before && phase === "finished" ? 1800 : 0;
     const timeout = window.setTimeout(() => {
-      setShowResults(phase !== "playing");
+      setShowResults(phase === "finished");
       if (!before) return;
-      if (phase === "categoryDone") play(SOUNDS.category);
+      if (phase === "revealed") play(SOUNDS.category);
       if (phase === "finished") play(SOUNDS.winner);
     }, delay);
 
@@ -110,14 +110,20 @@ export default function HigherLowerDisplay() {
             </div>
           )}
           <div className="text-sm font-bold text-slate-400">
-            Kategorie {view.setIndex + 1}/{view.setCount} · {view.placed.length}/11
+            Kategorie {view.setIndex + 1}/{view.setCount}
+            {view.phase !== "revealed" && ` · ${view.placed.length}/11`}
+            {view.phase === "noLives" && <span className="block text-rose-400">Alle raus</span>}
             {view.suddenDeath && <span className="block text-rose-400">Stechen mit 1 Herz</span>}
           </div>
         </div>
       </header>
 
       <div className="min-h-0 flex-1">
-        <Board view={view} wrongId={flash?.type === "wrong" ? flash.itemId : ""} />
+        <Board
+          view={view}
+          wrongId={flash?.type === "wrong" ? flash.itemId : ""}
+          summary={<CategoryPoints view={view} />}
+        />
       </div>
       <Players view={view} />
 
@@ -129,7 +135,7 @@ export default function HigherLowerDisplay() {
           style={{ "--hl-color": flash.type === "correct" ? "#22c55e" : "#ef4444" } as React.CSSProperties}
         />
       )}
-      {showResults && view.phase !== "playing" && <Results view={view} />}
+      {showResults && view.phase === "finished" && <Results view={view} />}
       {!soundReady && (
         <button
           type="button"

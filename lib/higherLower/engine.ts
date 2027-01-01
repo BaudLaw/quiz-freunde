@@ -171,7 +171,10 @@ function compareCategory(a: HlPlayer, b: HlPlayer) {
   );
 }
 
-function finishCategory(state: HlState) {
+// Punkte gibt es erst mit der Aufloesung des Boards.
+function scoreCategory(state: HlState) {
+  if (state.results.length) return;
+
   const ranked = [...state.players].sort(compareCategory);
   const results: HlResult[] = ranked.map((player) => {
     // Gleichstand: gleicher Platz und gleiche Punkte.
@@ -185,7 +188,10 @@ function finishCategory(state: HlState) {
   }
 
   state.results = results;
-  state.phase = "categoryDone";
+}
+
+function halt(state: HlState, phase: "noLives" | "categoryDone") {
+  state.phase = phase;
   state.timerEnd = 0;
   state.timerLeft = 0;
 }
@@ -195,7 +201,7 @@ function advance(state: HlState, now: number) {
   const count = state.players.length;
   const offset = (index: number) => (index - state.start + count) % count;
 
-  if (state.open.length === 0) return finishCategory(state);
+  if (state.open.length === 0) return halt(state, "categoryDone");
 
   for (let step = offset(state.turn) + 1; step < count; step++) {
     const index = (state.start + step) % count;
@@ -206,23 +212,16 @@ function advance(state: HlState, now: number) {
   }
 
   // Runde zu Ende.
-  let alive = state.players.filter((player) => player.lives > 0);
+  const alive = state.players.filter((player) => player.lives > 0);
 
-  if (alive.length === 1) return finishCategory(state);
+  if (alive.length === 1) return halt(state, "categoryDone");
+  if (alive.length === 0) return halt(state, "noLives");
 
-  if (alive.length === 0) {
-    // Alle Letzten in derselben Runde raus: mit einem Herz weiter.
-    for (const player of state.players) {
-      if (player.outRound === state.round) {
-        player.lives = 1;
-        player.outRound = null;
-      }
-    }
-    state.suddenDeath = true;
-    alive = state.players.filter((player) => player.lives > 0);
-    if (alive.length === 0) return finishCategory(state);
-  }
+  nextRound(state, now);
+}
 
+function nextRound(state: HlState, now: number) {
+  const count = state.players.length;
   state.round += 1;
   for (let step = 0; step < count; step++) {
     const index = (state.start + step) % count;
@@ -247,6 +246,8 @@ export type HlAction =
   | { type: "skip" }
   | { type: "lives"; playerId: string; delta: number }
   | { type: "timer"; command: "start" | "pause" | "reset" }
+  | { type: "suddenDeath" }
+  | { type: "reveal" }
   | { type: "next" }
   | { type: "end" };
 
@@ -320,8 +321,33 @@ export function applyAction(
       }
       return state;
     }
+    case "suddenDeath":
+      if (state.phase !== "noLives") throw new Error("Es gibt gerade kein Stechen.");
+      // Wer in dieser Runde rausflog, spielt mit einem Herz weiter.
+      for (const player of state.players) {
+        if (player.outRound === state.round) {
+          player.lives = 1;
+          player.outRound = null;
+        }
+      }
+      if (!state.players.some((player) => player.lives > 0)) {
+        throw new Error("Niemand kann weiterspielen.");
+      }
+      state.phase = "playing";
+      state.suddenDeath = true;
+      nextEvent(state, { type: "none" });
+      nextRound(state, now);
+      return state;
+    case "reveal":
+      if (state.phase !== "categoryDone" && state.phase !== "noLives") {
+        throw new Error("Die Kategorie läuft noch.");
+      }
+      scoreCategory(state);
+      state.phase = "revealed";
+      nextEvent(state, { type: "none" });
+      return state;
     case "next":
-      if (state.phase !== "categoryDone") throw new Error("Die Kategorie läuft noch.");
+      if (state.phase !== "revealed") throw new Error("Zuerst das Board auflösen.");
       if (state.setIndex + 1 < state.sets.length) {
         startCategory(state, state.setIndex + 1, now, random);
       } else {
@@ -331,7 +357,8 @@ export function applyAction(
       return state;
     case "end":
       if (state.phase === "finished") return state;
-      // Eine abgebrochene Kategorie gibt keine Punkte.
+      // Eine abgebrochene Kategorie gibt keine Punkte, eine fertige schon.
+      if (state.phase === "categoryDone" || state.phase === "noLives") scoreCategory(state);
       state.phase = "finished";
       state.timerEnd = 0;
       state.timerLeft = 0;
