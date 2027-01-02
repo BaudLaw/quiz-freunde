@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import HostHeader from "@/components/HostHeader";
 import ModeIcon from "@/components/ui/ModeIcon";
-import { ALL_MODES, MODES } from "@/lib/tv/modes";
+import { MODES } from "@/lib/tv/modes";
 
 const KEY = "bq_sidebar";
 
@@ -13,9 +13,7 @@ const KEY = "bq_sidebar";
 // compact: waehrend eines Spiels ist die Leiste zuerst eingeklappt.
 export default function HostShell({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const path = usePathname();
-  const current = ALL_MODES.find((mode) => mode.pages.some((page) => page.href === path));
-  // Ein Modus in Erprobung erscheint nur auf seinen eigenen Seiten.
-  const listed = current && !MODES.includes(current) ? [...MODES, current] : MODES;
+  const current = MODES.find((mode) => mode.pages.some((page) => page.href === path));
   const [collapsed, setCollapsed] = useState(compact);
 
   useEffect(() => {
@@ -53,7 +51,7 @@ export default function HostShell({ children, compact = false }: { children: Rea
             Spielmodi
           </p>
           <nav aria-label="Spielmodi" className="flex gap-1 md:flex-col">
-            {listed.map((mode) => (
+            {MODES.map((mode) => (
               // data-accent faerbt jeden Eintrag in seiner eigenen Farbe.
               <Link
                 key={mode.id}

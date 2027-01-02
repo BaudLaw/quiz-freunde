@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import AdminLogoutButton from "@/components/AdminLogoutButton";
 import { api } from "@/lib/client/api";
 import { sendTv, type TvResponse } from "@/lib/tv/client";
-import { ALL_MODES } from "@/lib/tv/modes";
+import { MODES } from "@/lib/tv/modes";
 import { DEFAULT_TV, type TvState } from "@/lib/tv/state";
 import { THEMES, type Theme } from "@/lib/tv/themes";
 import { DEFAULT_VOLUMES, type Volumes } from "@/lib/volumes";
@@ -128,7 +128,7 @@ export default function Settings({ square = false }: { square?: boolean }) {
     }, 300);
   }
 
-  const mode = ALL_MODES.find((entry) => entry.id === state.mode);
+  const mode = MODES.find((entry) => entry.id === state.mode);
 
   return (
     <div className="flex">

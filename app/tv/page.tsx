@@ -12,7 +12,7 @@ import { TvVolumes } from "@/components/tv/volume";
 import { useWakeLock } from "@/components/useWakeLock";
 import { api } from "@/lib/client/api";
 import type { TvResponse } from "@/lib/tv/client";
-import { ALL_MODES } from "@/lib/tv/modes";
+import { MODES } from "@/lib/tv/modes";
 import { effectiveVolumes, type TvState } from "@/lib/tv/state";
 import { Sound } from "@/lib/sound";
 import { rectInFrame } from "@/lib/tv/frame";
@@ -90,7 +90,7 @@ function Tv() {
     return <div className="flex h-dvh items-center justify-center">Lädt …</div>;
   }
 
-  const mode = ALL_MODES.find((entry) => entry.id === state.mode);
+  const mode = MODES.find((entry) => entry.id === state.mode);
   const volumes = effectiveVolumes(state);
 
   return (
