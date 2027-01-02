@@ -1,12 +1,10 @@
 import type { TILES } from "@/lib/tv/modes";
 
-// Bild, leuchtender Rahmen und Name einer Kachel.
+// Titel und Rahmen stecken bereits in der Grafik.
 export default function TileFace({ tile }: { tile: (typeof TILES)[number] }) {
   return (
     <span className="tile-face">
-      <img src={`/tiles/${tile.id}.webp`} alt="" style={{ objectPosition: `50% ${tile.focus}%` }} />
-      <span className="tile-name">{tile.name}</span>
-      <span aria-hidden className="tile-line" />
+      <img src={`/tiles/${tile.id}.webp`} alt="" />
     </span>
   );
 }

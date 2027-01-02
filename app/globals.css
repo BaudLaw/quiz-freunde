@@ -202,68 +202,47 @@ body {
 
 /* Startseite und Fernseher: Hintergrund und Kacheln. */
 .backdrop {
-  --glow: var(--color-cyan-400, #22b7ff);
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    #0b1a3a 0%,
-    #050c20 55%,
-    #02050f 100%
-  );
+  background: radial-gradient(ellipse at center, #191b1e 0%, #111214 55%, #0b0c0e 100%);
 }
 
-.backdrop-arc {
+/* Statische Koernung, als kleines kachelbares SVG. */
+.backdrop::after {
+  content: "";
   position: absolute;
-  width: 150vw;
-  height: 150vh;
-  border-radius: 50%;
-  border: 0.4vh solid transparent;
-  filter: drop-shadow(0 0 1vh var(--glow)) drop-shadow(0 0 3.5vh var(--glow));
-}
-
-.backdrop-arc-top {
-  left: -5vw;
-  top: 1vh;
-  border-top-color: var(--glow);
-  transform: translate(-24vw, -4vh) rotate(-22deg);
-}
-
-.backdrop-arc-bottom {
-  right: -5vw;
-  bottom: 1vh;
-  border-bottom-color: var(--glow);
-  transform: translate(22vw, 3vh) rotate(-22deg);
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .mode-tile {
   display: block;
-  border-radius: 7.5% / 8.8%;
+  border-radius: 3.2% / 4.1%;
   padding: 0;
-  text-align: center;
-  filter: drop-shadow(0 0 1.4vh color-mix(in srgb, var(--tile-glow) 55%, transparent));
 }
 
 .mode-tile-active {
   cursor: pointer;
-  transition: transform 0.2s, filter 0.2s;
+  transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
 }
 
 .mode-tile-active:hover,
 .mode-tile-active:focus-visible {
-  transform: scale(1.035);
-  filter: drop-shadow(0 0 3vh var(--tile-glow));
+  transform: scale(1.025);
+  filter: brightness(1.08);
+  box-shadow: 0 1vh 2.4vh rgba(0, 0, 0, 0.55);
   outline: none;
 }
 
+.mode-tile-active:active {
+  transform: scale(0.99);
+  transition-duration: 0.08s;
+}
+
 .tile-face {
-  container-type: inline-size;
-  position: relative;
   display: block;
-  aspect-ratio: 1.17;
+  aspect-ratio: 532 / 416;
   overflow: hidden;
-  border: max(2px, 0.35vh) solid var(--tile-glow);
-  border-radius: 7.5% / 8.8%;
-  background: #02050f;
-  box-shadow: inset 0 0 1.6vh color-mix(in srgb, var(--tile-glow) 60%, transparent);
+  border-radius: 3.2% / 4.1%;
 }
 
 .tile-face img {
@@ -272,40 +251,16 @@ body {
   object-fit: cover;
 }
 
-/* Unten abdunkeln, damit der Name lesbar bleibt. */
-.tile-face::after {
-  content: "";
-  position: absolute;
-  inset: 62% 0 0;
-  background: linear-gradient(transparent, rgba(2, 5, 15, 0.92) 65%);
+/* Fernseher: ganze Grafik, so gross wie ohne Beschnitt moeglich. */
+.tile-zoomed {
+  width: min(100%, 127.9vh);
+  aspect-ratio: 532 / 416;
+  object-fit: cover;
+  border-radius: 3.2% / 4.1%;
 }
 
-.tile-name {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 8%;
-  color: white;
-  font-size: 10.5cqw;
-  font-style: italic;
-  font-weight: 900;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  text-shadow: 0 0.06em 0.25em #000;
-}
-
-.tile-line {
-  position: absolute;
-  z-index: 1;
-  left: 22%;
-  right: 22%;
-  bottom: 4.5%;
-  height: 1.1cqw;
-  border-radius: 99px;
-  background: var(--tile-glow);
-  box-shadow: 0 0 3cqw var(--tile-glow);
+@media (prefers-reduced-motion: reduce) {
+  .mode-tile-active { transition: none; }
 }
 
 /* ---------------------------------------------------------------------------

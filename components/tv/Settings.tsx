@@ -139,7 +139,7 @@ export default function Settings({ square = false }: { square?: boolean }) {
         onClick={() => setOpen(!open)}
         className={
           square
-            ? "flex h-[clamp(2.6rem,7vh,4.5rem)] w-[clamp(2.6rem,7vh,4.5rem)] cursor-pointer items-center justify-center rounded-2xl border-2 border-cyan-400/70 bg-[#061427]/80 text-[clamp(1.4rem,4vh,2.6rem)] leading-none text-white hover:border-cyan-300"
+            ? "flex h-[clamp(2.6rem,7vh,4.5rem)] w-[clamp(2.6rem,7vh,4.5rem)] cursor-pointer items-center justify-center rounded-[7px] border border-[#45474a] bg-[#25272a] text-[clamp(1.4rem,4vh,2.6rem)] leading-none text-[#eae7e0] hover:bg-[#33363a]"
             : "min-h-[38px] cursor-pointer rounded-full border border-slate-400/35 bg-slate-900/70 px-3 text-lg leading-none"
         }
       >
