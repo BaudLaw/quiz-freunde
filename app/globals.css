@@ -302,6 +302,11 @@ body {
   --color-cyan-950: #24124d;
 }
 
+/* Anzeige im matten Poster-Look: ruhigere Akzente je Modus. */
+.matte[data-accent="jeopardy"] { --color-cyan-300: #55c6e3; --color-cyan-400: #55c6e3; --color-cyan-500: #55c6e3; }
+.matte[data-accent="higher-lower"] { --color-cyan-300: #62b982; --color-cyan-400: #62b982; --color-cyan-500: #62b982; }
+.matte[data-accent="bluff"] { --color-cyan-300: #ad79d6; --color-cyan-400: #ad79d6; --color-cyan-500: #ad79d6; }
+
 /* Eine im Zahnrad gewaehlte Farbe hat am Fernseher Vorrang. */
 .tv-themed [data-accent] {
   --color-cyan-300: inherit;
@@ -355,4 +360,100 @@ body {
     animation-duration: 1ms !important;
     transition: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Anzeige (Display): mattes Anthrazit, feine Koernung, dunkle Flaechen mit
+   farbiger Schrift. Gilt nur innerhalb von .matte.
+   --------------------------------------------------------------------------- */
+@font-face { font-family: "BQ Inter"; src: url("/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "BQ Inter"; src: url("/fonts/inter-latin-ext.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "BQ Barlow"; src: url("/fonts/barlow-latin-700.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "BQ Barlow"; src: url("/fonts/barlow-latin-ext-700.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "BQ Barlow Condensed"; src: url("/fonts/barlow-condensed-latin-800.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "BQ Barlow Condensed"; src: url("/fonts/barlow-condensed-latin-ext-800.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+.matte {
+  --color-slate-950: #0b0c0e;
+  --color-slate-900: #202225;
+  --color-slate-800: #25272a;
+  --color-slate-700: #35383c;
+  --color-slate-600: #45484c;
+  --color-slate-500: #7c7c7c;
+  --color-slate-400: #929292;
+  --color-slate-200: #d5d2cb;
+  --color-white: #eae7e0;
+  --bq-line: #35383c;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+  font-family: "BQ Inter", Arial, Helvetica, sans-serif;
+  color: #eae7e0;
+  background-color: #0b0c0e;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, #202225 0%, #131416 55%, #0b0c0e 100%);
+}
+
+/* Spieltitel */
+.matte .f-title {
+  font-family: "BQ Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+
+/* Punktwerte, Raumcode, Timer */
+.matte .f-num {
+  font-family: "BQ Barlow", Arial, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kleine Modusbezeichnung mit Akzentstrich */
+.matte .f-kicker {
+  color: var(--color-cyan-400);
+  font-size: clamp(0.7rem, 1.6vh, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.matte .quiz-glow,
+.matte .quiz-panel {
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.matte .quiz-panel {
+  background: #202225;
+  border: 1px solid #35383c;
+}
+
+.matte .answer-option {
+  border: 1px solid #35383c;
+  background: #202225;
+  font-weight: 600;
+}
+
+.matte .answer-option > span {
+  color: var(--color-cyan-400);
+  font-weight: 800;
+}
+
+.matte [data-team] {
+  border-width: 2px;
+}
+
+/* Higher or Lower: Werte farbig auf dunkel statt dunkel auf farbig. */
+.matte .hl-value {
+  background: #202225;
+  border-top: 2px solid var(--color-cyan-400);
+  color: var(--color-cyan-400);
+  font-family: "BQ Barlow", Arial, sans-serif;
+}
+
+.matte .hl-line {
+  opacity: 0.45;
 }

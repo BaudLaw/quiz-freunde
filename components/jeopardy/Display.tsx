@@ -422,7 +422,7 @@ useEffect(() => {
 
   if (!room) {
     return (
-      <main data-accent="jeopardy" className="bq min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <main data-accent="jeopardy" className="bq matte min-h-screen text-white flex items-center justify-center">
         Laden...
       </main>
     );
@@ -437,43 +437,24 @@ useEffect(() => {
 ].sort();
 
   return (
-    <main data-accent="jeopardy" className="bq h-screen overflow-hidden bg-slate-950 text-white p-4">
+    <main data-accent="jeopardy" className="bq matte h-screen overflow-hidden text-white p-[2.4vh]">
       {musicBlocked && (
         <button
           type="button"
-          className="fixed bottom-4 left-1/2 z-[1000] -translate-x-1/2 rounded-full bg-cyan-500 px-8 py-4 text-2xl font-black text-black shadow-2xl"
+          className="fixed bottom-4 left-1/2 z-[1000] -translate-x-1/2 rounded-md border border-cyan-400 bg-slate-900 px-8 py-4 text-2xl font-bold text-white"
         >
           🔊 Ton einschalten
         </button>
       )}
-      {room?.game_state === "lobby" && (
-        <div className="pointer-events-none fixed right-8 top-18 z-50 flex h-32 w-32 items-center justify-center">
-          <img
-            src="/logo.png"
-            alt="Logo"
-            className="max-h-full max-w-full object-contain"
-          />
-        </div>
-      )}
-
-      {room?.game_state === "board" && (
-        <div className="pointer-events-none fixed right-2 top-2 z-50 flex h-20 w-20 items-center justify-center">
-          <img
-            src="/logo.png"
-            alt="Logo"
-            className="max-h-full max-w-full object-contain"
-          />
-        </div>
-      )}
       {timeLeft > 0 && (
-  <div className="fixed right-8 top-8 z-50 flex h-36 w-36 items-center justify-center rounded-full border-4 border-cyan-300/60 quiz-glow bg-slate-950 text-6xl font-black text-cyan-300 quiz-glow shadow-2xl">
-    {timeLeft}
-  </div>
-)}
+        <div className="f-num fixed right-[2.4vh] top-[13vh] z-50 flex h-[13vh] w-[13vh] items-center justify-center rounded-full border-2 border-cyan-400 bg-slate-950 text-[6vh] text-cyan-300">
+          {timeLeft}
+        </div>
+      )}
       {zoomCard && (
   <div
-    className={`quiz-card-zoom fixed z-40 flex items-center justify-center text-black shadow-2xl ${
-      zoomCard.jackpot ? "jackpot-card" : "bg-cyan-500 quiz-glow"
+    className={`quiz-card-zoom fixed z-40 flex items-center justify-center shadow-2xl ${
+      zoomCard.jackpot ? "jackpot-card text-black" : "border-2 border-cyan-400 bg-slate-900"
     }`}
     style={{
       left: zoomCard.rect.left,
@@ -483,7 +464,7 @@ useEffect(() => {
     }}
   >
     <div className="text-center font-black">
-      <p className="text-5xl">
+      <p className="f-title text-6xl">
         {zoomCard.category}
       </p>
 
@@ -493,90 +474,91 @@ useEffect(() => {
         </p>
       )}
 
-      <p className="text-8xl">
+      <p className={`f-num text-9xl ${zoomCard.jackpot ? "" : "text-cyan-300"}`}>
         {zoomCard.points}
       </p>
     </div>
   </div>
 )}
-      <div className="max-w-7xl mx-auto h-full flex flex-col gap-4">
-          {/* Auf dem Board bleibt oben Platz fuer das Logo in der Ecke. */}
-          <div
-            className={`grid grid-cols-3 items-center gap-4 ${
-              room.game_state === "board" ? "min-h-16" : ""
-            }`}
-          >
-        {room.game_state !== "board" &&
-        room.game_state !== "lobby" &&
-        room.game_state !== "finished" ? (
-          <div className="bg-slate-900 rounded-2xl p-3">
-            <p className="text-sm text-slate-400">
-            Kategorie
+      <div className="mx-auto flex h-full w-full max-w-[177vh] flex-col gap-[1.8vh]">
+        <header
+          className={`flex shrink-0 items-end justify-between gap-6 ${
+            room.game_state === "lobby" ? "border-b border-slate-700 pb-[2vh]" : ""
+          }`}
+        >
+          <div className="min-w-0">
+            {room.game_state === "lobby" && <span aria-hidden className="mb-2 block h-1 w-10 bg-cyan-400" />}
+            <p className="f-kicker">
+              Jeopardy
+              {room.game_state === "board" && " / Board"}
+              {!["lobby", "board", "finished"].includes(room.game_state) && ` / ${question?.category || "-"}`}
             </p>
-
-            <p className="text-2xl font-black">
-              {question?.category || "-"}
-            </p>
-          </div>
-        ) : (
-          <div />
-        )}
-
-          <div className="text-center">
-            <h1 className="text-3xl font-black">
-            {room.title}
+            <h1 className={`f-title truncate ${room.game_state === "lobby" ? "text-[9vh]" : "text-[5.5vh]"}`}>
+              {room.title}
             </h1>
-
           </div>
-
-          {room.game_state !== "board" &&
-          room.game_state !== "lobby" &&
-          room.game_state !== "finished" ? (
-            <div className="bg-slate-900 rounded-2xl p-3 text-right">
-              <p className="text-sm text-slate-400">
-               Punkte
-              </p>
-
-              <p className="text-3xl font-black text-white">
+          <div className="flex shrink-0 flex-col items-end gap-1 self-start">
+            <p className="text-[1.8vh] font-black uppercase tracking-wide">Baudiful Quizz</p>
+            {!["lobby", "board", "finished"].includes(room.game_state) && (
+              <p className="f-num text-[5vh] leading-none text-cyan-300">
+                <span className="mr-3 text-[1.6vh] uppercase tracking-widest text-slate-400">Punkte</span>
                 {(question && questionValue(question)) || "-"}
               </p>
-            </div>
-          ) : (
-         <div />
-          )}
-        </div>
+            )}
+          </div>
+        </header>
 
         {room.game_state === "lobby" && (
-          <div className="gap-4 text-center">
-            <div className={`bg-slate-900 rounded-3xl ${teams ? "p-3" : "p-12"}`}>
-              
-              <p className={`text-3xl text-slate-400 ${teams ? "" : "mt-6"}`}>
-                Raumcode
-              </p>
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="grid min-h-0 flex-1 grid-cols-2 items-stretch py-[2vh]">
+              <section className="flex flex-col justify-center gap-[3vh] border-r border-slate-700 pr-[4vw]">
+                <p className="text-[1.8vh] font-semibold uppercase tracking-[0.25em] text-slate-400">Spiel beitreten</p>
+                <div className="flex flex-wrap items-center gap-[2.5vw]">
+                  <div className="rounded-[4px] bg-[#f5f3ef] p-[1.8vh]">
+                    <QRCode
+                      value={`${window.location.origin}/join?room=${roomCode}`}
+                      size={256}
+                      bgColor="#f5f3ef"
+                      fgColor="#101010"
+                      style={{ height: "34vh", width: "34vh" }}
+                    />
+                  </div>
+                  <div>
+                    <p className="text-[2vh] uppercase tracking-widest text-slate-400">Raumcode</p>
+                    <p className="f-num text-[9vh] leading-tight tracking-[0.08em]">{roomCode}</p>
+                    <p className="mt-[1vh] max-w-[16em] text-[2vh] text-slate-400">
+                      QR-Code scannen und Namen eingeben.
+                    </p>
+                  </div>
+                </div>
+              </section>
 
-              <p className={`font-black tracking-widest ${teams ? "text-6xl" : "text-8xl mt-4"}`}>
-                {roomCode}
-              </p>
-
-            <div className={`flex justify-center ${teams ? "mt-3" : "mt-10"}`}>
-              <div className={`rounded-3xl bg-white ${teams ? "p-3" : "p-6"}`}>
-                <QRCode
-                value={`${window.location.origin}/join?room=${roomCode}`}
-                size={teams ? 180 : 220}
-                />
-              </div>
+              <section className="flex min-h-0 flex-col justify-center gap-[1.5vh] pl-[4vw]">
+                <p className="text-[1.8vh] font-semibold uppercase tracking-[0.25em] text-slate-400">Angemeldete Spieler</p>
+                {teams ? (
+                  <TeamBoards players={leaderboard} />
+                ) : (
+                  <ul className={`grid content-start gap-[1.2vh] ${leaderboard.length > 7 ? "grid-cols-2" : ""}`}>
+                    {leaderboard.map((player: any) => (
+                      <li
+                        key={player.id || player.player_name}
+                        className="flex items-center gap-4 rounded-[4px] bg-slate-800 px-5 py-[1.4vh]"
+                      >
+                        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-cyan-400" />
+                        <span className="min-w-0 flex-1 truncate text-[2.6vh] font-semibold">{player.player_name}</span>
+                        <span className="text-[1.4vh] uppercase tracking-widest text-slate-400">Dabei</span>
+                      </li>
+                    ))}
+                    {leaderboard.length === 0 && (
+                      <li className="text-[2.2vh] text-slate-400">Noch niemand dabei.</li>
+                    )}
+                  </ul>
+                )}
+              </section>
             </div>
-
-              <p className={`text-2xl text-slate-400 ${teams ? "mt-2" : "mt-6"}`}>
-              QR-Code scannen und Namen eingeben
-              </p>
-            </div>
-
-            <div className={teams ? "hidden" : "bg-slate-900 rounded-3xl p-4"}>
-              <p className="text-3xl font-bold">
-                Spieler verbunden: {leaderboard.length}
-              </p>
-            </div>
+            <p className="border-t border-slate-700 pt-[2vh] text-center text-[2vh] uppercase tracking-widest text-slate-400">
+              {leaderboard.length} Spieler · Warten auf Spielstart
+            </p>
           </div>
         )}
 
@@ -594,7 +576,7 @@ useEffect(() => {
               {categories.map((category: any) => (
                 <div
                   key={category}
-                  className="h-14 bg-cyan-950 border border-cyan-400/50 rounded-xl p-2 text-center font-bold text-xl flex items-center justify-center overflow-hidden"
+                  className="flex h-[7vh] items-center justify-center overflow-hidden rounded-[4px] border-b-2 border-cyan-400 bg-slate-800 px-2 text-center text-[2.1vh] font-semibold leading-tight"
                 >
                   {category}
                 </div>
@@ -639,10 +621,10 @@ useEffect(() => {
             loadDataRef.current();
           }}
 
-            className={`min-h-0 rounded-xl p-1 text-center text-3xl font-black cursor-pointer transition flex items-center justify-center ${
+            className={`f-num flex min-h-0 items-center justify-center rounded-[4px] border p-1 text-center text-[5vh] transition-colors ${
               q.is_played
-                ? "bg-slate-900/70 text-slate-700 border border-slate-700"
-                : "bg-cyan-500 text-black hover:scale-105 quiz-button"
+                ? "border-slate-800 bg-transparent"
+                : "cursor-pointer border-slate-700 bg-slate-900 text-cyan-300 hover:border-cyan-400"
             }`}
           >
             {q.is_played ? " " : q.points}
@@ -657,7 +639,7 @@ useEffect(() => {
 
         {mediaActive && (
   <div className="flex min-h-0 flex-1 flex-col gap-3 px-10">
-    <p className="text-center text-3xl font-black">{question.question}</p>
+    <p className="text-center text-[3.8vh] font-bold">{question.question}</p>
     {showOptions && <AnswerOptions value={question.answer_options} />}
     <MediaQuestion
       key={question.id}
@@ -683,7 +665,7 @@ useEffect(() => {
               }`}
             >
               <div
-                className={`mx-auto w-full max-w-6xl shrink-0 rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow text-center text-4xl font-black leading-tight shadow-2xl quiz-panel-enter ${
+                className={`quiz-panel quiz-panel-enter mx-auto w-full max-w-6xl shrink-0 rounded-md text-center text-[4.4vh] font-bold leading-tight ${
                   question.image_url ? "px-8 py-4" : "px-16 py-12"
                 }`}
               >
@@ -709,7 +691,7 @@ useEffect(() => {
 
 {room.game_state === "solution" && question && (
   <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-10">
-    <div className="mx-auto w-full max-w-6xl shrink-0 rounded-3xl border-4 border-cyan-400/60 bg-slate-900/90 quiz-panel quiz-glow px-8 py-4 text-center shadow-2xl quiz-panel-enter">
+    <div className="quiz-panel quiz-panel-enter mx-auto w-full max-w-6xl shrink-0 rounded-md px-8 py-4 text-center">
       <div className="text-2xl font-bold leading-tight">{question.question}</div>
       <div className="mt-2 text-4xl font-black text-green-400">
         {question.solution}
@@ -734,138 +716,90 @@ useEffect(() => {
 )}
 
         {room.game_state === "finished" && (
-          <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-8 py-2 text-center">
-
-            <div className="pointer-events-none absolute inset-0">
-              <div className="absolute left-0 top-0 h-full w-1/3 bg-cyan-500/20 blur-3xl" />
-              <div className="absolute right-0 top-0 h-full w-1/3 bg-purple-500/20 blur-3xl" />
-              <div className="absolute left-1/3 top-1/4 h-1/2 w-1/3 bg-cyan-300/10 blur-3xl" />
-            </div>
-
-            <div className="pointer-events-none absolute inset-0 opacity-50">
-              {Array.from({ length: 36 }).map((_, index) => (
-                <div
-                  key={index}
-                  className={`absolute h-3 w-3 rotate-45 ${
-                    index % 2 === 0
-                      ? "bg-cyan-400"
-                      : "bg-purple-400"
-                  }`}
-                  style={{
-                    left: `${Math.random() * 100}%`,
-                    top: `${Math.random() * 100}%`,
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="relative z-10 mb-1 text-6xl drop-shadow-[0_0_18px_rgba(34,211,238,0.75)]">
-              🏆
-            </div>
-
-            <h2 className="relative z-10 mb-5 text-6xl font-black uppercase tracking-wider text-cyan-300">
-              Winner
-            </h2>
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[4vh] px-8 text-center">
+            <h2 className="f-title text-[10vh] text-cyan-300">Winner</h2>
 
             {teams && (
-              <div className="relative z-10 w-full max-w-6xl">
+              <div className="w-full max-w-6xl">
                 <TeamBoards players={leaderboard} ranked />
               </div>
             )}
 
-            <div className={teams ? "hidden" : "relative z-10 flex w-full max-w-5xl items-end justify-center gap-4"}>
+            <div className={teams ? "hidden" : "flex w-full max-w-5xl items-end justify-center gap-[1.5vw]"}>
+              {[1, 0, 2].map((index) => {
+                const player = leaderboard[index];
+                if (!player) return null;
 
-              {leaderboard[1] && (
-                <div className="quiz-panel flex h-60 flex-1 flex-col items-center justify-center rounded-3xl border-4 border-purple-400/60 p-4 shadow-2xl">
-                  <p className="text-4xl">🥈</p>
-                  <p className="mt-2 text-5xl font-black text-purple-300">2</p>
-                  <p className="mt-2 text-2xl font-black text-white">
-                    {leaderboard[1].score} Punkte
-                  </p>
-                  <p className="mt-2 text-2xl font-bold text-slate-200">
-                    {leaderboard[1].player_name}
-                  </p>
-                </div>
-              )}
-
-              {leaderboard[0] && (
-                <div className="quiz-panel quiz-glow flex h-72 flex-[1.15] flex-col items-center justify-center rounded-3xl border-4 border-cyan-300 p-5 shadow-2xl">
-                  <p className="text-5xl">👑</p>
-                  <p className="mt-2 text-6xl font-black text-cyan-300">1</p>
-                  <p className="mt-2 text-3xl font-black text-cyan-300">
-                    {leaderboard[0].score} Punkte
-                  </p>
-                  <p className="mt-3 text-3xl font-black text-white">
-                    {leaderboard[0].player_name}
-                  </p>
-                </div>
-              )}
-
-              {leaderboard[2] && (
-                <div className="quiz-panel flex h-56 flex-1 flex-col items-center justify-center rounded-3xl border-4 border-cyan-400/40 p-4 shadow-2xl">
-                  <p className="text-4xl">🥉</p>
-                  <p className="mt-2 text-5xl font-black text-cyan-200">3</p>
-                  <p className="mt-2 text-2xl font-black text-white">
-                    {leaderboard[2].score} Punkte
-                  </p>
-                  <p className="mt-2 text-2xl font-bold text-slate-200">
-                    {leaderboard[2].player_name}
-                  </p>
-                </div>
-              )}
-
+                return (
+                  <div
+                    key={index}
+                    className={`flex flex-1 flex-col items-center justify-center gap-[1.5vh] rounded-md border bg-slate-900 p-4 ${
+                      index === 0
+                        ? "h-[38vh] flex-[1.15] border-cyan-400"
+                        : index === 1
+                          ? "h-[31vh] border-slate-700"
+                          : "h-[27vh] border-slate-700"
+                    }`}
+                  >
+                    <p className={`f-num text-[7vh] leading-none ${index === 0 ? "text-cyan-300" : "text-slate-400"}`}>
+                      {index + 1}
+                    </p>
+                    <p className="max-w-full truncate text-[3.2vh] font-semibold">{player.player_name}</p>
+                    <p className="f-num text-[3.6vh]">{player.score} Punkte</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
-        <div className="quiz-panel rounded-3xl p-3">
+        {room.game_state !== "finished" && room.game_state !== "lobby" && (
+          <div className="shrink-0">
+            {teams ? (
+              <TeamBoards
+                players={leaderboard}
+                activePlayer={room.active_player}
+                turnPlayer={room.turn_player}
+                buzzed={buzzedNames}
+              />
+            ) : (
+              <div
+                className="grid gap-[0.8vw]"
+                style={{ gridTemplateColumns: `repeat(${Math.max(leaderboard.length, 1)}, minmax(0, 1fr))` }}
+              >
+                {leaderboard.map((player: any, index) => {
+                  // Wer antwortet ist gelb markiert, wer am Zug ist in der Modusfarbe.
+                  const answering = room?.active_player === player.player_name;
+                  const turn = room?.turn_player === player.player_name;
 
-{room.game_state !== "finished" && teams && (
-  <TeamBoards
-    players={leaderboard}
-    activePlayer={room.active_player}
-    turnPlayer={room.turn_player}
-    buzzed={buzzedNames}
-  />
-)}
-{room.game_state !== "finished" && !teams && (
-  <div
-  className="mt-auto grid gap-3"
-  style={{
-    gridTemplateColumns: `repeat(${Math.max(
-      leaderboard.length,
-      1
-    )}, minmax(0, 1fr))`,
-  }}
-
->
-  {leaderboard.map((player: any, index) => {
-    
-    return (
-      <div
-        key={player.id || index}
-        className={`h-20 rounded-xl border px-3 py-2 text-center transition-all ${
-          // Wer antwortet ist gelb, wer am Zug ist blau.
-          room?.active_player === player.player_name
-            ? "bg-yellow-400 text-black border-white quiz-glow"
-            : room?.turn_player === player.player_name
-              ? "bg-cyan-500 text-black border-cyan-300 quiz-glow"
-              : "bg-slate-900/90 border-cyan-400/20 text-white"
-        }`}
-      >
-        <p className="truncate text-base font-black">
-          {player.player_name}
-        </p>
-
-        <p className="text-2xl font-black">
-          {player.score}
-        </p>
-      </div>
-    );
-  })}
-</div>
-)}
-</div>
+                  return (
+                    <div
+                      key={player.id || index}
+                      data-state={answering ? "answering" : turn ? "turn" : ""}
+                      className={`rounded-[4px] border border-l-4 bg-slate-900 px-3 py-[1vh] ${
+                        answering
+                          ? "border-yellow-400 bg-yellow-400/15"
+                          : turn
+                            ? "border-cyan-400"
+                            : "border-slate-700"
+                      }`}
+                    >
+                      <p className="flex items-center justify-between gap-2 text-[1.8vh] font-medium text-slate-200">
+                        <span className="truncate">{player.player_name}</span>
+                        {(answering || turn) && (
+                          <span className={`shrink-0 text-[1.2vh] uppercase tracking-widest ${answering ? "text-yellow-400" : "text-cyan-300"}`}>
+                            {answering ? "Antwortet" : "Am Zug"}
+                          </span>
+                        )}
+                      </p>
+                      <p className="f-num text-[3.4vh] leading-tight">{player.score}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {zoomedImage && (
         <div
