@@ -11,26 +11,20 @@ export default function ModeGrid({
     <div className="grid w-[min(92vw,56vh)] grid-cols-2 gap-[clamp(0.5rem,1.9vw,2.4rem)] landscape:w-[min(85vw,132vh)] landscape:grid-cols-3">
       {TILES.map((tile) => {
         const mode = MODES.find((entry) => entry.id === tile.id);
-        const style = { "--tile-glow": tile.glow } as React.CSSProperties;
         const image = <TileFace tile={tile} />;
 
         if (mode && onSelect) {
           return (
-            <button key={tile.id} type="button" style={style} aria-label={tile.name} onClick={() => onSelect(mode)} className="mode-tile mode-tile-active">
+            <button key={tile.id} type="button" aria-label={tile.name} onClick={() => onSelect(mode)} className="mode-tile mode-tile-active">
               {image}
             </button>
           );
         }
 
+        // Noch nicht spielbar oder nur zum Zeigen.
         return (
-          <div key={tile.id} data-tile={tile.id} style={style} className="mode-tile relative">
+          <div key={tile.id} data-tile={tile.id} role="img" aria-label={tile.name} className="mode-tile">
             {image}
-            {/* Nur beim Host: diese Modi gibt es noch nicht. */}
-            {!mode && onSelect && (
-              <span className="absolute right-[6%] top-[7%] rounded-full bg-black/75 px-3 py-1 text-[clamp(0.55rem,0.8vw,0.9rem)] font-black uppercase tracking-widest text-white">
-                Kommt bald
-              </span>
-            )}
           </div>
         );
       })}

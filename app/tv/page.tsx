@@ -11,7 +11,7 @@ import { TvVolumes } from "@/components/tv/volume";
 import { useWakeLock } from "@/components/useWakeLock";
 import { api } from "@/lib/client/api";
 import type { TvResponse } from "@/lib/tv/client";
-import { MODES, TILES } from "@/lib/tv/modes";
+import { MODES } from "@/lib/tv/modes";
 import { effectiveVolumes, type TvState } from "@/lib/tv/state";
 import { Sound } from "@/lib/sound";
 import { rectInFrame } from "@/lib/tv/frame";
@@ -172,19 +172,17 @@ function Zoomed({ id, name }: { id: string; name: string }) {
   return (
     <div
       data-testid="tv-zoom"
-      className="tv-zoom fixed z-40 overflow-hidden bg-[#02050f]"
+      className="tv-zoom fixed z-40 overflow-hidden bg-[#0b0c0e]"
       style={from}
     >
-      {/* Das Bild fuellt den ganzen Fernseher. */}
+      {/* Raender: dasselbe Bild unscharf und dunkel, so wird nichts abgeschnitten. */}
       <img
         src={`/tiles/${id}.webp`}
-        alt={name}
-        className="h-full w-full object-cover"
-        style={{ objectPosition: `50% ${TILES.find((tile) => tile.id === id)?.zoom ?? 50}%` }}
+        alt=""
+        className="absolute inset-0 h-full w-full scale-110 object-cover blur-[4vh] brightness-[0.35]"
       />
-      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-[#02050f] to-transparent" />
-      <span className="absolute inset-x-0 bottom-[5vh] text-center text-[9vh] font-black italic leading-none text-white [text-shadow:0_0.05em_0.3em_#000,0_0_0.6em_#000]">
-        {name}
+      <span className="relative flex h-full w-full items-center justify-center">
+        <img src={`/tiles/${id}.webp`} alt={name} className="tile-zoomed" />
       </span>
     </div>
   );

@@ -32,7 +32,7 @@ export default function Home() {
   }
 
   return (
-    <main className="relative h-dvh overflow-hidden bg-[#020617] text-white">
+    <main className="relative h-dvh overflow-hidden bg-[#0b0c0e] text-white">
       {/* Das Startbild ist reines Schwarz und blendet dann aus. */}
       <div
         aria-hidden
@@ -76,7 +76,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={openTv}
-                  className="quiz-button min-h-[38px] cursor-pointer rounded-full bg-cyan-500 px-5 text-sm font-black text-black"
+                  className="min-h-[38px] cursor-pointer rounded-[7px] border border-[#45474a] bg-[#25272a] px-5 text-sm font-semibold text-[#eae7e0] hover:bg-[#33363a]"
                 >
                   Display öffnen
                 </button>
@@ -87,7 +87,7 @@ export default function Home() {
               </div>
             </AdminAuthGate>
           </div>
-          <Link href="/join" className="relative self-center pb-3 text-sm font-bold text-slate-300 underline-offset-4 hover:text-white hover:underline">
+          <Link href="/join" className="relative self-center pb-3 text-sm font-medium text-[#929292] underline-offset-4 hover:text-[#eae7e0] hover:underline">
             Mitspielen? Beitreten mit Code
           </Link>
         </div>
