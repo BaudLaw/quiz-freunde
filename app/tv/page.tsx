@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import AdminAuthGate from "@/components/AdminAuthGate";
 import BluffDisplay from "@/components/bluff/Display";
+import CasinoDisplay from "@/components/casino/Display";
 import HigherLowerDisplay from "@/components/higherLower/Display";
 import JeopardyDisplay from "@/components/jeopardy/Display";
 import Backdrop from "@/components/tv/Backdrop";
@@ -11,7 +12,7 @@ import { TvVolumes } from "@/components/tv/volume";
 import { useWakeLock } from "@/components/useWakeLock";
 import { api } from "@/lib/client/api";
 import type { TvResponse } from "@/lib/tv/client";
-import { MODES } from "@/lib/tv/modes";
+import { ALL_MODES } from "@/lib/tv/modes";
 import { effectiveVolumes, type TvState } from "@/lib/tv/state";
 import { Sound } from "@/lib/sound";
 import { rectInFrame } from "@/lib/tv/frame";
@@ -89,7 +90,7 @@ function Tv() {
     return <div className="flex h-dvh items-center justify-center">Lädt …</div>;
   }
 
-  const mode = MODES.find((entry) => entry.id === state.mode);
+  const mode = ALL_MODES.find((entry) => entry.id === state.mode);
   const volumes = effectiveVolumes(state);
 
   return (
@@ -108,6 +109,7 @@ function Tv() {
           {mode.id === "jeopardy" && <JeopardyDisplay roomCode={state.code} />}
           {mode.id === "higher-lower" && <HigherLowerDisplay code={state.code} embedded />}
           {mode.id === "bluff" && <BluffDisplay code={state.code} embedded />}
+          {mode.id === "quiz-casino" && <CasinoDisplay code={state.code} embedded />}
         </div>
       ) : (
         <div className="relative flex h-dvh items-center justify-center overflow-hidden">

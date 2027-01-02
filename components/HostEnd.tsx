@@ -7,10 +7,12 @@ export default function HostEnd({
   rows,
   onNewGame,
   children,
+  unit = "P",
 }: {
-  rows: { id: string; name: string; place: number; points?: number; score?: number }[];
+  rows: { id: string; name: string; place: number; points?: number; score?: number | string }[];
   onNewGame: () => void;
   children?: ReactNode;
+  unit?: string;
 }) {
   return (
     <div className="mx-auto grid max-w-sm gap-3 p-4">
@@ -22,7 +24,7 @@ export default function HostEnd({
               {row.place}. {row.name}
               {row.place === 1 && " 🏆"}
             </span>
-            <strong>{row.points ?? row.score} P</strong>
+            <strong>{row.points ?? row.score} {unit}</strong>
           </li>
         ))}
       </ol>

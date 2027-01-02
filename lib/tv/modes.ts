@@ -1,13 +1,15 @@
 // Alle Spielmodi an einem Ort: Kacheln, Navigation und Spielregeln.
 import type { TvMode } from "./state";
 
-export const MODES: {
+export type Mode = {
   id: Exclude<TvMode, "">;
   name: string;
   host: string;
   pages: { href: string; label: string }[];
   rules: string[];
-}[] = [
+};
+
+export const MODES: Mode[] = [
   {
     id: "jeopardy",
     name: "Jeopardy",
@@ -56,6 +58,26 @@ export const MODES: {
     ],
   },
 ];
+
+// Noch in Erprobung: ueber /casino/host spielbar, aber ohne Kachel und ohne
+// Eintrag in der Moduswahl. Zum Freischalten in MODES verschieben.
+export const CASINO: Mode = {
+  id: "quiz-casino",
+  name: "Quiz Casino",
+  host: "/casino/host",
+  pages: [
+    { href: "/casino/host", label: "Spiel hosten" },
+    { href: "/casino/questions", label: "Fragen" },
+  ],
+  rules: [
+    "Alle schätzen geheim eine Zahl. Diese Schätzung ist deine Pokerhand.",
+    "Gesetzt wird in drei Runden: check, call, raise, fold oder All-in.",
+    "Nach der ersten und zweiten Setzrunde gibt es je einen Hinweis.",
+    "Beim Showdown gewinnt die beste Schätzung den Pot. Am Ende zählt der grösste Stapel.",
+  ],
+};
+
+export const ALL_MODES: Mode[] = [...MODES, CASINO];
 
 // Alle sechs Kacheln in Anzeige-Reihenfolge; ohne "mode" noch nicht spielbar.
 export const TILES: { id: string; name: string }[] = [

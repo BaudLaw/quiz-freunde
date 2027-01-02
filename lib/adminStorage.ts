@@ -14,7 +14,8 @@ export type PoolMediaUploadType =
   | "host-image"
   | "host-audio"
   | "hl-image"
-  | "bluff-media";
+  | "bluff-media"
+  | "casino-media";
 
 export async function uploadAdminMedia(
   file: File,

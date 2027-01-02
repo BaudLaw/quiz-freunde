@@ -302,9 +302,18 @@ body {
   --color-cyan-950: #24124d;
 }
 
+[data-accent="quiz-casino"] {
+  --color-cyan-300: #d4b575;
+  --color-cyan-400: #d4b575;
+  --color-cyan-500: #d4b575;
+  --color-cyan-600: #8d7441;
+  --color-cyan-950: #2d2a20;
+}
+
 /* Anzeige im matten Poster-Look: ruhigere Akzente je Modus. */
 .matte[data-accent="jeopardy"] { --color-cyan-300: #55c6e3; --color-cyan-400: #55c6e3; --color-cyan-500: #55c6e3; }
 .matte[data-accent="higher-lower"] { --color-cyan-300: #62b982; --color-cyan-400: #62b982; --color-cyan-500: #62b982; }
+.matte[data-accent="quiz-casino"] { --color-cyan-300: #d4b575; --color-cyan-400: #d4b575; --color-cyan-500: #d4b575; }
 .matte[data-accent="bluff"] { --color-cyan-300: #ad79d6; --color-cyan-400: #ad79d6; --color-cyan-500: #ad79d6; }
 
 /* Eine im Zahnrad gewaehlte Farbe hat am Fernseher Vorrang. */
@@ -456,4 +465,82 @@ body {
 
 .matte .hl-line {
   opacity: 0.45;
+}
+
+/* Quiz Casino: Sitze, Karten und fliegende Chips. */
+.casino-seat {
+  border: 1px solid #3f443d;
+  border-radius: 10px;
+  background: #1a201c;
+  transition: opacity 0.4s, border-color 0.3s;
+}
+
+.casino-seat[data-active] {
+  border: 3px solid #d4b575;
+}
+
+.casino-seat[data-dim] {
+  filter: saturate(0);
+  opacity: 0.55;
+}
+
+.casino-card {
+  height: 76px;
+  animation: casino-flip 0.35s ease-out;
+}
+
+.casino-card[data-open] {
+  animation-name: casino-open;
+}
+
+.casino-card-front {
+  display: flex;
+  height: 76px;
+  min-width: 96px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #8d805d;
+  border-radius: 8px;
+  background: #e8e2d0;
+  color: #101211;
+  font-weight: 800;
+  padding: 0 8px;
+}
+
+.casino-card-front small {
+  color: #555a50;
+  font-size: 16px;
+}
+
+.casino-flip {
+  animation: casino-flip 0.4s ease-out;
+}
+
+.casino-flight {
+  animation: casino-fly 0.65s ease-in-out forwards;
+}
+
+@keyframes casino-flip {
+  from { transform: rotateY(90deg); opacity: 0; }
+}
+
+@keyframes casino-open {
+  from { transform: rotateY(90deg); }
+}
+
+@keyframes casino-fly {
+  to { transform: translate(var(--dx), var(--dy)); opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casino-card,
+  .casino-flip,
+  .casino-flight {
+    animation: none;
+  }
+
+  .casino-flight {
+    display: none;
+  }
 }
