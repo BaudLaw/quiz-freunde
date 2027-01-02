@@ -2,7 +2,7 @@
 import { THEMES, type Theme } from "./themes";
 import { DEFAULT_VOLUMES, normalizeVolumes, type Volumes } from "@/lib/volumes";
 
-export type TvMode = "" | "jeopardy" | "higher-lower" | "bluff";
+export type TvMode = "" | "jeopardy" | "higher-lower" | "bluff" | "quiz-casino";
 
 export type TvState = {
   mode: TvMode;
@@ -40,7 +40,7 @@ export const DEFAULT_TV: TvState = {
   test: 0,
 };
 
-const MODE_IDS: TvMode[] = ["", "jeopardy", "higher-lower", "bluff"];
+const MODE_IDS: TvMode[] = ["", "jeopardy", "higher-lower", "bluff", "quiz-casino"];
 
 // Uebernimmt nur bekannte und gueltige Angaben.
 export function mergeTv(current: unknown, patch: unknown): TvState {
