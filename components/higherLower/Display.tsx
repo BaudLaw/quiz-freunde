@@ -82,30 +82,28 @@ export default function HigherLowerDisplay({ code, embedded = false }: { code: s
 
   if (!view) {
     return (
-      <main data-accent="higher-lower" className="bq flex min-h-dvh items-center justify-center bg-slate-950 text-2xl text-white">
+      <main data-accent="higher-lower" className="bq matte flex min-h-dvh items-center justify-center text-2xl text-white">
         {error || "Spiel wird geladen …"}
       </main>
     );
   }
 
   return (
-    <main data-accent="higher-lower" className="bq flex h-dvh flex-col gap-[1.2vh] overflow-hidden bg-slate-950 p-[1.5vh] text-white">
+    <main data-accent="higher-lower" className="bq matte flex h-dvh flex-col gap-[1.2vh] overflow-hidden p-[1.8vh] text-white">
       <header className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Baudiful Quizzez" className="h-[8vh]" />
-          <div className="font-black uppercase tracking-widest text-cyan-300">Higher or Lower</div>
-        </div>
-        <div className="min-w-0 text-center">
-          <h1 className="text-[clamp(1.4rem,3vw,3.5rem)] font-black leading-tight">{view.set.title}</h1>
-          <p className="text-[clamp(0.8rem,1.2vw,1.4rem)] text-slate-400">
+        <div className="min-w-0">
+          <p className="f-kicker">Higher or Lower</p>
+          <h1 className="f-title truncate text-[5.5vh]">{view.set.title}</h1>
+          <p className="text-[clamp(0.8rem,1.6vh,1.4rem)] text-slate-400">
             {[view.set.description, view.set.unit && `in ${view.set.unit}`].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 self-start text-right">
+          <p className="text-[1.8vh] font-black uppercase tracking-wide">Baudiful Quizz</p>
           {seconds !== null && (
             <div
               data-testid="timer"
-              className={`text-[clamp(1.6rem,3.5vw,4rem)] font-black leading-none ${seconds <= 5 ? "text-rose-400" : ""}`}
+              className={`f-num text-[clamp(1.6rem,3.5vw,4rem)] leading-tight ${seconds <= 5 ? "text-rose-400" : ""}`}
             >
               {seconds}
             </div>

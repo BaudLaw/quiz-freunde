@@ -70,7 +70,7 @@ export default function BluffDisplay({ code, embedded = false }: { code: string;
 
   if (!view) {
     return (
-      <main data-accent="bluff" className="bq flex min-h-dvh items-center justify-center bg-slate-950 text-2xl text-white">
+      <main data-accent="bluff" className="bq matte flex min-h-dvh items-center justify-center text-2xl text-white">
         {error || "Spiel wird geladen …"}
       </main>
     );
@@ -81,21 +81,21 @@ export default function BluffDisplay({ code, embedded = false }: { code: string;
   const columns = view.answers.length > 8 ? 3 : 2;
 
   return (
-    <main data-accent="bluff" className="bq flex h-dvh flex-col gap-[1.5vh] overflow-hidden bg-slate-950 p-[2vh] text-white">
-      <header className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Baudiful Quizzez" className="h-[8vh]" />
-          <span className="font-black uppercase tracking-widest text-cyan-300">Bluff Quiz</span>
-        </div>
-        <div className="flex items-center gap-6 text-right">
+    <main data-accent="bluff" className="bq matte flex h-dvh flex-col gap-[1.5vh] overflow-hidden p-[2.4vh] text-white">
+      <header className="flex shrink-0 items-start justify-between gap-6">
+        <div className="min-w-0">
+          <p className="f-kicker">Bluff Quiz</p>
           {question && (
-            <span className="font-bold text-slate-400">
+            <p className="f-title text-[5.5vh]">
               Frage {view.round + 1}/{view.total}
-              {question.category && ` · ${question.category}`}
-            </span>
+            </p>
           )}
+          {question?.category && <p className="text-[1.8vh] text-slate-400">{question.category}</p>}
+        </div>
+        <div className="flex flex-col items-end text-right">
+          <p className="text-[1.8vh] font-black uppercase tracking-wide">Baudiful Quizz</p>
           {seconds !== null && (
-            <span data-testid="timer" className={`text-[5vh] font-black leading-none ${seconds <= 5 ? "text-rose-400" : ""}`}>
+            <span data-testid="timer" className={`f-num text-[6vh] leading-tight ${seconds <= 5 ? "text-rose-400" : ""}`}>
               {seconds}
             </span>
           )}
@@ -105,11 +105,11 @@ export default function BluffDisplay({ code, embedded = false }: { code: string;
       <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[2vh]">
         {phase === "lobby" && (
           <div className="flex flex-col items-center gap-4 text-center">
-            <h1 className="text-[5vh] font-black">Jetzt beitreten</h1>
+            <h1 className="f-title text-[7vh]">Jetzt beitreten</h1>
             <div className="rounded-2xl bg-white p-4">
               <QRCode value={joinUrl} size={280} style={{ height: "36vh", width: "36vh" }} />
             </div>
-            <div className="text-[8vh] font-black leading-none tracking-[0.2em] text-cyan-300">{code}</div>
+            <div className="f-num text-[9vh] leading-none tracking-[0.12em]">{code}</div>
             <p className="text-slate-400">{joinUrl.replace(/^https?:\/\//, "")}</p>
           </div>
         )}
@@ -160,11 +160,11 @@ export default function BluffDisplay({ code, embedded = false }: { code: string;
       {phase !== "game_finished" && (
         <footer className="flex flex-wrap justify-center gap-3">
           {view.players.map((player) => (
-            <div key={player.id} className="min-w-32 rounded-2xl border-2 border-slate-700 bg-slate-900/70 px-4 py-2 text-center">
-              <div className="text-xl font-black">{player.name}</div>
+            <div key={player.id} className="min-w-32 rounded-[4px] border border-slate-700 bg-slate-900 px-4 py-2 text-center">
+              <div className="text-[2vh] font-medium text-slate-200">{player.name}</div>
               {phase !== "lobby" && (
                 // Der Schluessel loest bei neuen Punkten die Animation aus.
-                <div key={player.score} className="bluff-pop font-bold text-amber-300">
+                <div key={player.score} className="bluff-pop f-num text-[3vh] leading-tight">
                   {player.score} P
                 </div>
               )}
